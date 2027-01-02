@@ -8,8 +8,9 @@ import { AuthService, AuthResponse } from './auth.service';
 import { HandoffReady } from './handoff-ready';
 import { localStore, readRaw, removeKey, sessionStore, writeRaw } from './local-json-store';
 import { carryPreferences } from './moved-preferences';
-import { ORG_SITE_URLS, accountHomeUrl, clubHubUrl, crossSiteKey, crossSiteUrl, isProdSite, leagueHubUrl, movedSiteUrl, partnerSiteUrl, rememberRookHubHome, rookHubUrlForLeagueHub, surfaceOf, Surface } from './partner-site';
+import { ORG_SITE_URLS, accountHomeUrl, clubHubUrl, crossSiteKey, crossSiteUrl, isProdSite, leagueHubUrl, movedSiteUrl, partnerSiteUrl, rememberRookHubHome, rookHubUrlForLeagueHub, sharedCookieDomain, surfaceOf, Surface } from './partner-site';
 import { sanitizeReturnUrl } from './return-url.util';
+import { SessionStore } from './session-store';
 import { SnackbarService } from './snackbar.service';
 
 /**
@@ -114,6 +115,9 @@ export class HandoffService {
   /** Einloesen eines Uebergabe-Codes — UNTER dem Pfad des Cookies, damit der Browser es mitschickt: der Server
    *  tauscht den Code nur, wenn das geteilte Cookie zum selben Konto gehoert (kein Login-CSRF, Codereview F1-008). */
   static readonly ExchangeUrl = '/api/auth/rh-session/handoff';
+
+  /** Legt das geteilte Cookie einer bestehenden Anmeldung an (siehe {@link ensureSharedSession}). */
+  static readonly EnsureUrl = '/api/auth/rh-session/ensure';
 
   /** Mindestabstand zwischen zwei Abgleichen beim Zurueckkehren in den Tab — hin- und herschalten
    *  fragt nicht jedes Mal (der Endpunkt teilt sich sein IP-Fenster mit dem Abmelden).
@@ -318,6 +322,7 @@ export class HandoffService {
     }
 
     if (this.auth.isLoggedIn) {                  // schon angemeldet: Code einfach verfallen lassen
+      void this.ensureSharedSession();
       void this.verifyAdoptedSession().then(() => this.tellOtherAccount());
       return false;
     }
@@ -556,6 +561,22 @@ export class HandoffService {
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Legt das geteilte Cookie fuer eine Anmeldung nach, die aelter ist als die Elterndomaene `.rookhub.org` (1.252.1): es
+   * entsteht sonst nur beim Anmelden, und der direkte Aufruf einer Schwesterseite zeigte einen Gast. Nur unter rookhub.org
+   * und nur EINMAL je Geraet ({@link SessionStore.SharedSessionSetKey}, auch jede Anmeldung setzt ihn) — bei jedem Start
+   * kaeme eine auf einer Schwesterseite beendete geteilte Anmeldung zurueck.
+   */
+  private async ensureSharedSession(): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user || user.adopted || user.impersonating || readRaw(localStore(), SessionStore.SharedSessionSetKey) !== null
+      || sharedCookieDomain(new URL(this.origin).hostname) !== '.rookhub.org') return;
+    try {
+      await firstValueFrom(this.http.post(HandoffService.EnsureUrl, {}), { defaultValue: null });
+      writeRaw(localStore(), SessionStore.SharedSessionSetKey, '1');
+    } catch { /* offline, aeltere API: beim naechsten Start wieder */ }
   }
 
   /**

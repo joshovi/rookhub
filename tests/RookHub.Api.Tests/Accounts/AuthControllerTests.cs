@@ -611,6 +611,48 @@ public class AuthControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task EnsureSharedSession_WithoutAUsableCookie_WritesOneForTheCaller()
+    {
+        var user = await AddUserAsync("u");
+        SignIn(user.Id);
+        _http.Request.Headers.Cookie = "rh_session=alt.und.kaputt";
+
+        Assert.IsType<NoContentResult>(await _controller.EnsureSharedSession(CancellationToken.None));
+
+        var cookie = SetCookieHeader("rh_session", "/api/auth/rh-session");
+        Assert.NotNull(cookie);
+        Assert.False(IsDeletion(cookie));
+        Assert.Equal(user.Id, (await _shared.RedeemAsync(CookieValue(cookie)))?.UserId);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EnsureSharedSession_KeepsAValidCookie_AlsoOfAnotherAccount(bool otherAccount)
+    {
+        var user = await AddUserAsync("u");
+        var other = await AddUserAsync("other");
+        SignIn(user.Id);
+        _http.Request.Headers.Cookie = $"rh_session={await _shared.IssueAsync(otherAccount ? other.Id : user.Id)}";
+
+        Assert.IsType<NoContentResult>(await _controller.EnsureSharedSession(CancellationToken.None));
+
+        Assert.Null(SetCookieHeader("rh_session"));
+    }
+
+    [Fact]
+    public async Task EnsureSharedSession_WhileImpersonating_WritesNoCookie()
+    {
+        var admin = await AddUserAsync("admin");
+        var target = await AddUserAsync("target");
+        SignIn(target.Id, impersonatedBy: admin.Id, expiresAt: DateTime.UtcNow.AddMinutes(30));
+
+        Assert.IsType<NoContentResult>(await _controller.EnsureSharedSession(CancellationToken.None));
+
+        Assert.Null(SetCookieHeader("rh_session"));
+    }
+
+    [Fact]
     public async Task HandoffExchange_WithoutASharedCookie_IsRejected_AndLeavesNoCookie()
     {
         // Fund-Weg: der Angreifer holt sich serverseitig einen frischen Code fuer SEIN Konto und leitet das Opfer auf
