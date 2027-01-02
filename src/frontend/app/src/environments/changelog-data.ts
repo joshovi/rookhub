@@ -11,6 +11,26 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.253.0', date: '2027-01-02', changes: [
+      {
+        en: 'Your own game and its analysis are now one page. A different move on the board is saved as a variation right away, the save status is shown above the move list. The moves of the game itself can be commented on, but not deleted. Contributed by joshovi.',
+        de: 'Die eigene Partie und ihre Analyse sind jetzt eine Seite. Ein anderer Zug auf dem Brett wird sofort als Variante gespeichert, der Speicherstand steht über der Zugliste. Die gespielten Züge selbst lassen sich kommentieren, aber nicht löschen. Beitrag von joshovi.',
+      },
+      {
+        en: 'A move no longer starts an engine. Live engine and evaluations each have their own switch, and the question “With / without engine” is gone for your own games.',
+        de: 'Ein Zug startet keine Engine mehr. Live-Engine und Bewertungen haben je einen eigenen Schalter, und die Rückfrage „Mit / Ohne Engine“ entfällt bei eigenen Partien.',
+      },
+      {
+        en: 'New layout with the tabs “Moves”, “Evaluation” and “Look up”, a second board for a variation or a pinned position, and “Adjust the view” for board size and defaults, saved with your account and separately for phone and computer. Keyboard shortcuts for all of it are in the overview (?).',
+        de: 'Neuer Aufbau mit den Reitern „Züge“, „Auswertung“ und „Nachschlagen“, ein zweites Brett für die Variante oder eine festgehaltene Stellung, und „Ansicht anpassen“ für Brettgröße und Vorgaben, am Konto gespeichert und getrennt für Handy und PC. Tastenkürzel dafür stehen in der Übersicht (?).',
+      },
+      {
+        en: 'Internal: the test for the quiet hours of the game texts no longer depends on timing.',
+        de: 'Intern: Der Test zur Ruhezeit der Partietexte hängt nicht mehr vom Takt ab.',
+      },
+    ],
+  },
+  {
     version: '1.252.1', date: '2027-01-02', changes: [
       {
         en: 'If you were already signed in on rookhub.org, the new addresses tournament., league., kid. and club.rookhub.org now recognise you without signing in again.',

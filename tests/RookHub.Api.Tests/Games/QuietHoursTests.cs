@@ -146,10 +146,9 @@ public class QuietHoursTests
 
         time.Now = At(2026, 9, 24, 17, 0);
         scheduler.ReleaseDeferred();
-        // Neben diesem Aufruf gibt der eigene Warter des Schedulers frei, sobald er die neue Uhrzeit sieht (auf einem
-        // beladenen Rechner startet er erst jetzt): jeder Eintrag läuft genau einmal, aber nicht unbedingt schon hier.
-        Assert.True(SpinWait.SpinUntil(() => { lock (scheduler.Runs) return scheduler.Runs.Count >= 2; }, TimeSpan.FromSeconds(30)));
 
+        // Der Wartende im Hintergrund gibt nach dem Fenster ebenfalls frei: Nimmt er einen Lauf zuerst, steht der einen Moment später da.
+        Assert.True(SpinWait.SpinUntil(() => { lock (scheduler.Runs) return scheduler.Runs.Count >= 2; }, TimeSpan.FromSeconds(30)));
         Assert.Equal([(7, true), (8, false)], scheduler.Runs.OrderBy(r => r.Item1));
         Assert.Equal(0, scheduler.DeferredCount);
     }
