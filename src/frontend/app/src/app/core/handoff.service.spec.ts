@@ -1011,6 +1011,60 @@ describe('HandoffService', () => {
     });
   });
 
+  describe('geteiltes Cookie für eine ältere Anmeldung nachlegen', () => {
+    const KEY = 'rookhub_shared_session_set';
+    const ENSURE = '/api/auth/rh-session/ensure';
+    const at = (origin: string) => spyOnProperty(svc as unknown as { origin: string }, 'origin', 'get').and.returnValue(origin);
+
+    it('einmal unter rookhub.org, danach nicht mehr', async () => {
+      at('https://rookhub.org');
+      auth.adoptSession(session);
+      await svc.consumeIncoming();
+      http.expectOne({ method: 'POST', url: ENSURE }).flush(null, noContent);
+      await settle();
+      expect(localStorage.getItem(KEY)).toBe('1');
+
+      await svc.consumeIncoming();
+      http.expectNone(ENSURE);
+    });
+
+    it('ohne Antwort beim nächsten Start wieder', async () => {
+      at('https://rookhub.org');
+      auth.adoptSession(session);
+      await svc.consumeIncoming();
+      http.expectOne(ENSURE).flush(null, { status: 404, statusText: 'Not Found' });
+      await settle();
+      expect(localStorage.getItem(KEY)).toBeNull();
+
+      await svc.consumeIncoming();
+      http.expectOne(ENSURE).flush(null, noContent);
+    });
+
+    it('nicht auf der alten Domain, nicht für eine übernommene Anmeldung und nicht während einer Impersonation', async () => {
+      const origin = at('https://rookhub.oberschmid.homes');
+      auth.adoptSession(session);
+      await svc.consumeIncoming();
+      http.expectNone(ENSURE);
+
+      origin.and.returnValue('https://league.rookhub.org');
+      auth.adoptSession({ ...session, adopted: true });
+      await svc.consumeIncoming();
+      http.expectNone(ENSURE);
+
+      auth.adoptSession({ ...session, impersonating: true });
+      await svc.consumeIncoming();
+      http.expectNone(ENSURE);
+    });
+
+    it('nicht nach einer Anmeldung auf diesem Gerät: die hat das Cookie selbst gesetzt', async () => {
+      at('https://rookhub.org');
+      auth.login('u', 'p').subscribe();
+      http.expectOne('/api/auth/login').flush(session);
+      await svc.consumeIncoming();
+      http.expectNone(ENSURE);
+    });
+  });
+
   describe('Abmelden über die Oberflächen hinweg', () => {
     // Gemeldet im Codereview 2026-09-29 (A1-005): Abmelden in RookHub löschte nur das Cookie. KidHub,
     // Turnierseite und LeagueHub, die es beim Start gegen ein eigenes 30-Tage-Token getauscht hatten,

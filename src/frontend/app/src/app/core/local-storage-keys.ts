@@ -44,6 +44,7 @@ export const STORAGE_KEYS: readonly StorageKeyEntry[] = [
   { key: 'rookhub_user', cls: 'auth', why: 'Sitzung (Token, Rechte) — AuthService.logout' },
   { key: 'rookhub_admin_user', cls: 'auth', why: 'Admin-Sicherung beim Einsteigen — SessionStore.clearLocalTraces' },
   { key: 'rookhub_session_end_pending', cls: 'auth', why: 'Merker „geteilte Anmeldung noch beenden“ (F1-004) — muss das Abmelden überleben' },
+  { key: 'rookhub_shared_session_set', cls: 'auth', why: 'das geteilte Anmelde-Cookie wurde auf diesem Gerät schon angelegt (HandoffService.ensureSharedSession) — muss das Abmelden überleben' },
   { key: 'rookhub_view:', prefix: true, cls: 'auth', why: 'eigener Bereich des angesehenen Kontos (account-view.ts) — fällt mit dem Ende der Ansicht weg' },
   { key: 'rookhub_moved_from', cls: 'auth', why: 'Anmeldung kam mit dem Umzug von dieser alten Adresse — nach dem Abmelden der Hinweis, dass sie dort weiter besteht (HandoffService)' },
   { key: 'rookhub_offline_queue', cls: 'queue', why: 'gemerkte Lösungen, konto-gestempelt' },
