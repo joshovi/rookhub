@@ -7,7 +7,7 @@ import { SessionStore } from './session-store';
 import { PermissionService } from './permission.service';
 import { ImpersonationService } from './impersonation.service';
 import { LoginFollowUpService } from './login-follow-up.service';
-import { localStore, removeKey } from './local-json-store';
+import { localStore, removeKey, writeRaw } from './local-json-store';
 import { PushService } from './push.service';
 import { flushBeforeLogout } from './logout-flush';
 
@@ -358,6 +358,7 @@ export class AuthService {
     this.session.setSessionEndPending(false);   // die Anmeldung hat das Cookie eben neu geschrieben
     this.session.persist(user);
     this.session.set(user);
+    writeRaw(localStore(), SessionStore.SharedSessionSetKey, '1');
     // Nachlauf: anonyme Sitzungen übernehmen, Discord-Link einlösen, Präferenzen laden (in dieser Reihenfolge).
     this.followUp.afterLogin();
   }
