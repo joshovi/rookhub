@@ -54,11 +54,10 @@ import { StockfishService } from '../../puzzles/stockfish.service';
 import { MergedTreePrefsService } from './merged-tree-prefs.service';
 import { OwnLineRemovalService, OwnLinesChangedService } from './own-line-removal.service';
 import { openMergedTreeSelectDialog } from './merged-tree-select-dialog.component';
-import { openTrainLinesDialog } from './train-lines-dialog.component';
 import { WriteTargetRef, chooseWriteTarget } from './write-target-dialog.component';
 import {
   DEFAULT_SCOPE, TreeStep, isSelected, missingDatabaseMoves, movesParam, parseColor, pruneScope,
-  parseOnly, replayMoves, requestKey, scopeForSelection, sortByEvaluation, sortByPopularity, TrainMode, readTrainMode, writeTrainMode,
+  parseOnly, replayMoves, requestKey, scopeForSelection, sortByEvaluation, sortByPopularity, TrainMode,
   writesColor, displacedLast, findMove, isPending, isStart,
 } from './merged-tree.util';
 import { PositionCommentsComponent } from './position-comments.component';
@@ -74,6 +73,7 @@ import { TREE_NARROW, TreeFrameBarDirective, useTreeFrame } from './tree-frame';
 import { TreeListBarComponent } from './tree-list-bar.component';
 import { TreeMoveRowComponent } from './tree-move-row.component';
 import { TreeOptionsComponent } from './tree-options.component';
+import { TrainStart, TreeTrainingService } from './tree-training.service';
 import { TreeShareService } from './tree-share.service';
 import { RepertoireShareButtonComponent } from '../share/repertoire-share-button.component';
 import { TreeGameReplayComponent } from './tree-game-replay.component';
@@ -115,7 +115,7 @@ type View = 'loading' | 'error' | 'noRepertoires' | 'noneSelected' | 'noLines' |
     TreePlayerGamesComponent, TreeGameReplayComponent, BoardEnginePanelComponent, EngineToggleComponent, HeightHandleComponent, BoardLayoutMenuComponent,
     RepertoireShareButtonComponent,
   ],
-  providers: [TreePopularityService, MergedTreePrefsService, OwnLineRemovalService, TreePlayerGamesService, TreeEvaluationService, BoardEngineService, TreeDisplayService, StockfishService, PositionNotesService, MoveNotesService, TreeRolesService, TreeShareService],
+  providers: [TreePopularityService, MergedTreePrefsService, OwnLineRemovalService, TreePlayerGamesService, TreeEvaluationService, BoardEngineService, TreeDisplayService, StockfishService, PositionNotesService, MoveNotesService, TreeRolesService, TreeShareService, TreeTrainingService],
   templateUrl: './merged-tree.component.html',
   styleUrls: ['./merged-tree.component.scss'],
   host: { '[class.frame]': 'mobile()' },
@@ -431,13 +431,10 @@ export class MergedTreeComponent implements OnInit, LeaveConfirm {
   private readonly canPractise = computed(() =>
     !this.stale() && !this.draft() && this.selectedIds().size > 0 && this.answer()!.result.moves.some(m => !m.variationOnly));
 
-  private readonly lastTrainMode = signal(readTrainMode());
+  private readonly training = inject(TreeTrainingService);
 
-  /** Was „Ab hier trainieren“ hier anbietet, die zuletzt benutzte Art zuerst. */
-  readonly trainModes = computed((): readonly TrainMode[] => {
-    const order: TrainMode[] = this.lastTrainMode() === 'lines' ? ['lines', 'positions'] : ['positions', 'lines'];
-    return order.filter(mode => mode === 'lines' ? this.trainTargets().length > 0 : this.canPractise());
-  });
+  /** Was „Ab hier trainieren“ hier anbietet. */
+  readonly trainModes = computed((): readonly TrainMode[] => this.training.modes(this.trainTargets().length > 0, this.canPractise()));
 
   /** Gewählte Repertoires, die der Server noch in den Stellungsindex einbaut. */
   readonly pendingCount = computed(() =>
@@ -857,34 +854,20 @@ export class MergedTreeComponent implements OnInit, LeaveConfirm {
   }
 
   train(mode: TrainMode): void {
-    this.lastTrainMode.set(mode);
-    writeTrainMode(mode);
-    if (mode === 'lines') this.repeatLines(); else this.practisePositions();
+    this.training.remember(mode);
+    if (mode === 'lines') this.repeatLines();
+    else if (this.target.length === this.steps().length) this.training.practise(this.trainStart());
   }
 
-  /** „Stellungen üben“: ab dieser Stellung quer durch die Auswahl. */
-  private practisePositions(): void {
-    if (this.target.length !== this.steps().length) return;
-    const moves = movesParam(this.steps().map(s => s.san)) || null;
-    this.router.navigate(['/repertoires/tree/train'], { queryParams: { moves, color: this.scope()!.color, ...this.onlyQuery() } });
-  }
-
-  /** „Linien wiederholen“: der Trainer mit den Linien durch diese Stellung; bei mehreren Repertoires wählt man das erste. */
   repeatLines(): void {
     const targets = this.trainTargets();
-    if (targets.length === 0 || this.target.length !== this.steps().length) return;
-    const position = this.fen(), color = this.scope()!.color, moves = movesParam(this.steps().map(s => s.san)) || null;
-    const start = (id: number) => {
-      const next = targets.filter(r => r.id !== id).map(r => r.id).join(',') || null;
-      this.router.navigate(['/repertoires', id, 'train'], { queryParams: { position, color, next, moves, ...this.onlyQuery() } });
-    };
-    if (targets.length === 1) { start(targets[0].id); return; }
-    openTrainLinesDialog(this.dialog, targets).pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(id => { if (id !== null) start(id); });
+    if (targets.length > 0 && this.target.length === this.steps().length) this.training.repeat(targets, this.trainStart());
   }
 
-  /** Damit der Weg zurück wieder in diesen Baum führt. */
-  private onlyQuery(): { only?: string } { const only = this.scope()?.only; return only ? { only: only.join(',') } : {}; }
+  private trainStart(): TrainStart {
+    const scope = this.scope()!;
+    return { moves: movesParam(this.steps().map(s => s.san)) || null, fen: this.fen(), color: scope.color, only: scope.only };
+  }
 
   private changeScope(scope: RepertoireScope): void {
     // Ohne Liste (noch keine Antwort) ist nicht bekannt, welche Ids es gibt — dann nichts herausnehmen.
