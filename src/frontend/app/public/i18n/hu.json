@@ -1,4 +1,34 @@
 {
+  "boardView": {
+    "title": "Nézet testreszabása",
+    "scope": {
+      "pc": "Számítógépen érvényes, erre: {{area}}. Telefonon más lehet.",
+      "phone": "Telefonon érvényes, erre: {{area}}. Számítógépen más lehet."
+    },
+    "area": {
+      "ownGames": "saját játszmák"
+    },
+    "evals": "Értékelések megjelenítése megnyitáskor",
+    "evalsHint": "A tábla alatti gomb csak a megnyitott játszmára vonatkozik.",
+    "split": "Második tábla",
+    "splitHint": "A változatot mutatja a játszma mellett, vagy egy rögzített állást.",
+    "tab": "Fül megnyitáskor",
+    "tabLast": "Utoljára választott",
+    "size": "Táblaméret: húzd a tábla és a lépések közötti vonalat. Dupla kattintás visszaállítja.",
+    "resize": "Húzással méretezhető, dupla kattintás visszaállítja",
+    "changed": "Módosítva",
+    "reset": "Alapértelmezés visszaállítása",
+    "notSaved": "A szerver nem érhető el. A módosítás csak ezen az eszközön érvényes.",
+    "pin": "Állás rögzítése",
+    "game": "Játszma: {{move}}",
+    "line": "Változat: {{move}}",
+    "lineEmpty": "Itt fut a változat",
+    "second": {
+      "what": "A második tábla tartalma",
+      "line": "Változat",
+      "pin": "Rögzített"
+    }
+  },
   "apiErrors": {
     "line_study_limit": "Már 5000 saját elemzéssel rendelkező játszmád van. Ez az elemzés nem lett elmentve, de semmi sem törlődött.",
     "line_study_too_large": "Az elemzés több mint 1500 lépésből állna, ezért nem lett elmentve. A korábban mentett elemzés változatlan marad.",
@@ -736,7 +766,7 @@
     "analyzeChoice": {
       "title": "Játszma elemzése",
       "ask": "Mindig kérdezzen",
-      "hint": "Mit tegyen a „Játszma elemzése“ – kérdezzen, mindig motorral vagy mindig motor nélkül. Minden eszközödön érvényes."
+      "hint": "A játszmáid látható értékelésekkel vagy nélkülük nyíljanak-e meg; a „Mindig kérdezzen“ beállításnál ott csak akkor jelennek meg, ha bekapcsolod őket. A megosztott játszmáknál azt is eldönti, mit tesz a „Játszma elemzése“. Minden eszközödön érvényes."
     },
     "summaryLanguage": {
       "title": "A játszma-összefoglaló nyelve",
@@ -4802,6 +4832,7 @@
     "pending": "{{count}} könyvjátszma indexelése még folyamatban, a lista hiányos lehet."
   },
   "calc": {
+    "moreSymbols": "További jelek",
     "annotate": "Megjegyzések",
     "clearAnnotations": "Jelek eltávolítása",
     "comment": "Megjegyzés",
@@ -5409,7 +5440,31 @@
     },
     "engineLine": {
       "label": "Változat: motorvonal",
-      "show": "A lépés utáni állás mutatása"
+      "show": "A lépés utáni állás mutatása",
+      "own": "Saját változat (nincs mentve)"
+    },
+    "study": {
+      "commentTo": "Megjegyzés ehhez: {{move}}",
+      "commentStart": "Megjegyzés a kiinduló álláshoz",
+      "evals": "Értékelések",
+      "evalsHidden": "Az értékelések el vannak rejtve.",
+      "evalsShow": "Értékelések megjelenítése",
+      "noneHint": "Indítsd el a „Játszma elemzése“ funkciót – utána itt jelenik meg a görbe, a lépésosztályok, a pontosság és a hibáid.",
+      "removed": "Változat törölve",
+      "foreignLine": "Ez a vonal még nem része az elemzésednek. Lépj benne egy sajátot, és utána megjegyzést fűzhetsz hozzá.",
+      "tab": {
+        "label": "A játszma részei",
+        "moves": "Lépések",
+        "lookup": "Keresés"
+      },
+      "state": {
+        "new": "A saját lépéseidet elmentjük",
+        "loading": "Betöltés …",
+        "saving": "Mentés …",
+        "saved": "Mentve",
+        "failed": "Nincs mentve – próbáld újra",
+        "loadFailed": "Nincs betöltve – próbáld újra"
+      }
     },
     "live": {
       "toggle": "Élő motor – próbáld ki a saját lépéseidet",
@@ -5419,6 +5474,8 @@
       "undo": "Lépés vissza",
       "backToGame": "Vissza a játszmához",
       "redo": "Előre",
+      "allLines": "Minden vonal mutatása",
+      "bestLine": "Csak a legjobb vonal mutatása",
       "engineMenu": "Élő motor",
       "nodes": "{{nodes}} csomópont",
       "unreachable": "{{name}} nem válaszol – a böngésző számol"
@@ -9745,6 +9802,12 @@
       "other": "Egyéb"
     },
     "action": {
+      "split": "Második tábla be/ki",
+      "pin": "Állás rögzítése",
+      "tabMoves": "„Lépések” fül",
+      "tabReview": "„Játszmaértékelés” fül",
+      "tabLookup": "„Keresés” fül",
+      "customize": "Nézet testreszabása",
       "previous": "Egy lépés vissza",
       "next": "Egy lépés előre",
       "first": "Az elejére",
@@ -9754,6 +9817,7 @@
       "variantDown": "A változatokba, következő változat",
       "variantUp": "Előző változat, vissza a vonalba",
       "out": "Vissza a vonalba",
+      "removeLine": "Saját változat törlése innen",
       "advance": "Tovább (kártya: megfordítás)",
       "hint": "Tipp",
       "solution": "Megoldás mutatása",
@@ -9762,6 +9826,7 @@
       "pause": "Vonal szüneteltetése",
       "comments": "Megjegyzések be/ki",
       "engine": "Motor be/ki",
+      "evals": "Értékelések be/ki",
       "analysis": "Megnyitás az elemzőtáblán",
       "tree": "Állás mutatása a fában",
       "reading": "Olvasónézet be/ki",
@@ -9774,6 +9839,7 @@
     "key": {
       "Shift": "Shift",
       "Home": "Home",
+      "Delete": "Del",
       "End": "End",
       "PageUp": "Page Up",
       "PageDown": "Page Down",
