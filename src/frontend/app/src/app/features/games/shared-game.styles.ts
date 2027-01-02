@@ -83,7 +83,8 @@ export const SHARED_GAME_STYLES = `
       /* Nachprüfung a1: steht dort nur das ⋮ (Vereinspartie), bleibt es rechts neben dem Titel statt eine eigene Zeile zu belegen. */
       .header:not(:has(.header-actions > :not(.game-menu, mat-menu))) { grid-template-columns: auto minmax(0, 1fr) auto; }
       .header:not(:has(.back)):not(:has(.header-actions > :not(.game-menu, mat-menu))) { grid-template-columns: minmax(0, 1fr) auto; }
-      .header-actions:not(:has(> :not(.game-menu, mat-menu))) { grid-column: auto; }
+      .header-actions:not(:has(> :not(.game-menu, mat-menu))), .own .header-actions:not(:has(.analyze-wrap)) { grid-column: auto; }
+      .own .header:not(:has(.analyze-wrap)) { grid-template-columns: auto minmax(0, 1fr) auto; }
       /* d12-rk-analyse-kopfzeile-menue-allein-in-zeile: mit langem Status („Zusammenfassung angefordert … 48:45“) brach das ⋮
          allein in eine dritte Kopfzeile um. Wie am Handy steht es jetzt fest oben rechts neben dem Titel; die Aktionszeile
          darunter enthält nur Knöpfe. */
@@ -148,7 +149,7 @@ export const SHARED_GAME_STYLES = `
     @media (min-width: 2400px) {
       .shared-page { max-width: min(2560px, 96vw); }
       .viewer {
-        --side-width: clamp(400px, 16vw, 520px);
+        --side-width: clamp(400px, 16vw, 520px); --board-max: 1080px;
         --board-size: clamp(360px, min(calc(100vh - 250px - var(--recap-room, 0px)), calc(96vw - var(--moves-width) - 2 * var(--side-width) - 140px)), 1080px);
       }
       .body { grid-template-columns: var(--board-size) var(--moves-width) calc(2 * var(--side-width) + 20px); }
@@ -170,6 +171,7 @@ export const SHARED_GAME_STYLES = `
       .side-section:has(> .live-slot) { grid-template-rows: min-content min-content min-content 1fr; }
       .side-section:has(> .live-slot) > .review-slot { grid-row: 2 / span 3; }
     }
+    .review-slot.off { display: none; }
     .board-section { width: var(--board-size); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
     .board-wrap { position: relative; width: var(--board-size); }
     .board-wrap app-chess-board { display: block; width: var(--board-size); }
@@ -186,7 +188,7 @@ export const SHARED_GAME_STYLES = `
     .nav .nav-prev { order: 2; }
     .nav .nav-next { order: 3; }
     .nav .nav-end { order: 4; margin-left: clamp(6px, calc(var(--board-size) / 10 - 30px), 20px); opacity: 0.7; }
-    .nav .live-toggle { order: 5; }
+    .nav .live-toggle, .nav .nav-game { order: 5; }
     .nav .nav-mark { order: 6; }
     .nav .nav-menu { order: 7; }
     .nav .nav-prev, .nav .nav-next {
