@@ -1,4 +1,34 @@
 {
+  "boardView": {
+    "title": "Adjust the view",
+    "scope": {
+      "pc": "Applies to {{area}} on a PC. It can differ on your phone.",
+      "phone": "Applies to {{area}} on your phone. It can differ on a PC."
+    },
+    "area": {
+      "ownGames": "your own games"
+    },
+    "evals": "Show evaluations when opening",
+    "evalsHint": "The button below the board only affects the open game.",
+    "split": "Second board",
+    "splitHint": "Shows the variation next to the game, or a pinned position.",
+    "tab": "Tab when opening",
+    "tabLast": "Last one used",
+    "size": "Board size: drag the line between board and moves. Double-click resets it.",
+    "resize": "Drag to resize the board, double-click resets",
+    "changed": "Changed",
+    "reset": "Reset to default",
+    "notSaved": "The server cannot be reached. The change only applies on this device.",
+    "pin": "Pin the position",
+    "game": "Game: {{move}}",
+    "line": "Variation: {{move}}",
+    "lineEmpty": "The variation runs here",
+    "second": {
+      "what": "Content of the second board",
+      "line": "Variation",
+      "pin": "Pinned"
+    }
+  },
   "repertoireTrainer": {
     "resetProgress": "Reset progress",
     "train": "Train",
@@ -1185,7 +1215,7 @@
     "analyzeChoice": {
       "title": "Analyse game",
       "ask": "Ask every time",
-      "hint": "What “Analyse game” does – ask, always with or always without engine. Applies on all your devices."
+      "hint": "Whether your games open with or without visible evaluations; with “Ask every time” they appear there only when you switch them on. On shared games it also decides what “Analyse game” does. Applies on all your devices."
     },
     "summaryLanguage": {
       "title": "Language of game summaries",
@@ -3111,6 +3141,7 @@
     }
   },
   "calc": {
+    "moreSymbols": "More symbols",
     "annotate": "Annotations",
     "clearAnnotations": "Remove symbols",
     "comment": "Comment",
@@ -4879,7 +4910,31 @@
     },
     "engineLine": {
       "label": "Variation: engine line",
-      "show": "Show the position after this move"
+      "show": "Show the position after this move",
+      "own": "Your variation (not saved)"
+    },
+    "study": {
+      "commentTo": "Comment on {{move}}",
+      "commentStart": "Comment on the starting position",
+      "evals": "Evaluations",
+      "evalsHidden": "Evaluations are hidden.",
+      "evalsShow": "Show evaluations",
+      "noneHint": "Start “Analyse game” – the graph, move classes, accuracy and your mistakes then appear here.",
+      "removed": "Variation deleted",
+      "foreignLine": "This line is not part of your analysis yet. Play a move of your own in it to annotate it.",
+      "tab": {
+        "label": "Game sections",
+        "moves": "Moves",
+        "lookup": "Look up"
+      },
+      "state": {
+        "new": "Your moves are saved",
+        "loading": "Loading …",
+        "saving": "Saving …",
+        "saved": "Saved",
+        "failed": "Not saved – try again",
+        "loadFailed": "Not loaded – try again"
+      }
     },
     "live": {
       "toggle": "Live engine – try your own moves",
@@ -4889,6 +4944,8 @@
       "undo": "Take back",
       "backToGame": "Back to the game",
       "redo": "Forward",
+      "allLines": "Show all lines",
+      "bestLine": "Show best line only",
       "engineMenu": "Live engine",
       "nodes": "{{nodes}} nodes",
       "unreachable": "{{name}} is not answering – running in the browser"
@@ -9739,6 +9796,12 @@
       "other": "Other"
     },
     "action": {
+      "split": "Second board on/off",
+      "pin": "Pin the position",
+      "tabMoves": "“Moves” tab",
+      "tabReview": "“Game review” tab",
+      "tabLookup": "“Look up” tab",
+      "customize": "Adjust the view",
       "previous": "Move back",
       "next": "Move forward",
       "first": "To the start",
@@ -9748,6 +9811,7 @@
       "variantDown": "Into the variations, next variation",
       "variantUp": "Previous variation, back to the line",
       "out": "Back to the line",
+      "removeLine": "Delete own line from here",
       "advance": "Continue (flashcard: flip)",
       "hint": "Hint",
       "solution": "Show solution",
@@ -9756,6 +9820,7 @@
       "pause": "Pause line",
       "comments": "Comments on/off",
       "engine": "Engine on/off",
+      "evals": "Evaluations on/off",
       "analysis": "Open in the analysis board",
       "tree": "Show position in the tree",
       "reading": "Reading view on/off",
@@ -9768,6 +9833,7 @@
     "key": {
       "Shift": "Shift",
       "Home": "Home",
+      "Delete": "Del",
       "End": "End",
       "PageUp": "Page Up",
       "PageDown": "Page Down",
