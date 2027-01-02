@@ -26,7 +26,7 @@ describe('ShareGroupsSectionComponent', () => {
       ],
     });
     const fixture = TestBed.createComponent(ShareGroupsSectionComponent);
-    fixture.componentInstance.api = api;
+    fixture.componentRef.setInput('api', api);
     fixture.detectChanges();
     const boxes = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
     return { fixture, api, admin, boxes, component: fixture.componentInstance };

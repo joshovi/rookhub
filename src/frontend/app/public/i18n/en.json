@@ -1647,7 +1647,7 @@
   "shareGroups": {
     "title": "Share with groups",
     "hint": "Members can view, download and train, not edit. Saved videos are not included.",
-    "everyone": "everyone signed in",
+    "everyone": "everyone logged in",
     "failed": "The sharing could not be changed."
   },
   "repertoire": {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { MatCheckboxChange, MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, catchError, forkJoin, of } from 'rxjs';
@@ -56,7 +56,7 @@ interface GroupRow extends GroupShare { on: boolean; }
   `],
 })
 export class ShareGroupsSectionComponent implements OnInit {
-  @Input({ required: true }) api!: GroupShareApi;
+  readonly api = input.required<GroupShareApi>();
 
   private admin = inject(AdminService);
   private auth = inject(AuthService);
@@ -67,9 +67,9 @@ export class ShareGroupsSectionComponent implements OnInit {
   readonly busy = signal(false);
 
   ngOnInit(): void {
-    const may = this.auth.has(this.api.permission);
+    const may = this.auth.has(this.api().permission);
     forkJoin({
-      shares: this.api.load().pipe(catchError(() => of([] as GroupShare[]))),
+      shares: this.api().load().pipe(catchError(() => of([] as GroupShare[]))),
       options: may ? this.admin.getGroupOptions().pipe(catchError(() => of([]))) : of([]),
     }).subscribe(({ shares, options }) => {
       const on = new Set(shares.map(s => s.groupId));
@@ -84,7 +84,7 @@ export class ShareGroupsSectionComponent implements OnInit {
     const on = change.checked;
     this.busy.set(true);
     this.patch(row.groupId, on);
-    (on ? this.api.share(row.groupId) : this.api.unshare(row.groupId)).subscribe({
+    (on ? this.api().share(row.groupId) : this.api().unshare(row.groupId)).subscribe({
       next: () => this.busy.set(false),
       error: () => {
         this.patch(row.groupId, !on);
