@@ -23,6 +23,8 @@ export class SessionStore {
   static readonly AdminBackupKey = 'rookhub_admin_user';
   /** Merker: ein Abmelden hat die GETEILTE Anmeldung (Cookie) noch nicht beim Server beendet. */
   static readonly SessionEndPendingKey = 'rookhub_session_end_pending';
+  /** Merker: das geteilte Anmelde-Cookie wurde auf diesem Geraet schon angelegt (siehe `HandoffService.ensureSharedSession`). */
+  static readonly SharedSessionSetKey = 'rookhub_shared_session_set';
   /**
    * Impersonation aus einem SPRUNG (Anmelde-Übergabe während einer Impersonation, 1.074.0) — im sessionStorage, gilt
    * also nur in DIESEM Tab und endet mit ihm. Solange sie steht, überlagert sie `rookhub_user`: die eigene Anmeldung
