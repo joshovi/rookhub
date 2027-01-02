@@ -250,7 +250,7 @@ public class RepertoireGroupShareApiTests(RepertoireGroupShareFixture fixture)
         await using (var db = fixture.Schema.NewContext())
         {
             await db.Repertoires.Where(r => r.Name == "R0").ExecuteDeleteAsync();
-            Assert.Equal(30, await db.RepertoireGroupAccesses.CountAsync());
+            Assert.Equal(29, await db.RepertoireGroupAccesses.CountAsync());   // zwei heißen R0
             await db.UserGroups.ExecuteDeleteAsync();
             await db.GroupInclusions.ExecuteDeleteAsync();
             await db.GroupClosures.ExecuteDeleteAsync();
