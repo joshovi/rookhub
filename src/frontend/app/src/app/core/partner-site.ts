@@ -26,11 +26,11 @@ export type SiteKind = 'rookhub' | 'turnier';
 export type Surface = SiteKind | 'leaguehub' | 'kidhub' | 'clubhub';
 
 /**
- * DER Schalter fuer den Umzug der Schwesterseiten auf *.rookhub.org. Solange `false`, fuehrt von den bestehenden
- * Adressen nichts auf die neuen (kein Link, kein Sprung, kein Umzugshinweis) — DNS und Proxy stehen noch nicht.
- * ERKANNT werden die neuen Hosts immer, damit sie sich vorher testen lassen. Umlegen = nur diese Zeile.
+ * DER Schalter fuer den Umzug der Schwesterseiten auf *.rookhub.org, seit 1.253.2 an. Mit `false` fuehrt von den alten
+ * Adressen nichts auf die neuen (kein Link, kein Sprung, kein Umzugshinweis): der Rueckweg, falls dort etwas nicht geht.
+ * ERKANNT werden die neuen Hosts immer. Umlegen = nur diese Zeile.
  */
-export const ORG_SISTERS_LIVE: boolean = false;
+export const ORG_SISTERS_LIVE: boolean = true;
 
 /** Oeffentliche Hauptadresse von RookHub (Prod). Gleich `LANDING_SITE_URL` (canonical, Sitemap): core/ importiert nichts aus
  *  features/, und landing-content.ts muss ohne Importe bleiben — partner-site.spec.ts haelt beide gleich. */

@@ -66,7 +66,7 @@ Frontend (dieses Projekt)  --/api/-->  RookHub API (.NET)  --proxy-->  Crawler A
 | Projekt | Quelle | Bundle | Image | Domain |
 |---------|--------|--------|-------|--------|
 | `app` | `src/` | `dist/app/browser` | `rookhub-frontend` | rookhub.org (Hauptadresse, 1.189.0), rookhub(-dev).oberschmid.homes |
-| `turnier` | `src-turnier/` | `dist/turnier/browser` | `rookhub-turnier` | tournament.rookhub.org (neu, `ORG_SISTERS_LIVE`), tournament./turnier(-dev).oberschmid.homes |
+| `turnier` | `src-turnier/` | `dist/turnier/browser` | `rookhub-turnier` | tournament.rookhub.org (Hauptadresse, 1.253.2), tournament./turnier(-dev).oberschmid.homes |
 | `kidhub` | `src-kidhub/` | `dist/kidhub/browser` | `rookhub-kidhub` | kid.rookhub.org (neu), kidhub(-dev).oberschmid.homes (Kinderseite, spielbar ohne Konto) |
 | `leaguehub` | `src-leaguehub/` | `dist/leaguehub/browser` | `rookhub-leaguehub` | league.rookhub.org (neu), leaguehub(-dev).oberschmid.homes (Aufstellungs-Prognosen Tiroler Ligen + Vereins-Datenbank, Admins und die Vereinsgruppe; Teilen-Links `/s/:token` ohne Konto) |
 | `clubhub` | `src-clubhub/` | `dist/clubhub/browser` | `rookhub-clubhub` | club.rookhub.org (neu), clubhub(-dev).oberschmid.homes (Kartei der Kinder und Jugendlichen: Kontakte, Gruppen, Anwesenheit, Lernstand — nur Trainer und Leitung, `club.trainer`/`club.manage`) |

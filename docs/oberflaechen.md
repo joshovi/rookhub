@@ -14,10 +14,9 @@ Offline-Daten, Spielstand im localStorage). Dev bleibt unter `*-dev.oberschmid.h
 | KidHub | `kid.rookhub.org` | `kidhub.oberschmid.homes` |
 | ClubHub | `club.rookhub.org` | `clubhub.oberschmid.homes` |
 
-**Schalter `ORG_SISTERS_LIVE`** (`core/partner-site.ts`): solange er `false` ist, führt von den bestehenden Adressen kein
-Link, Sprung oder Umzugshinweis auf die neuen Schwesteradressen. Erkannt werden die neuen Hosts immer (Seitenart,
-Cookie-Domäne, Rückweg, nginx, Besucherzählung), damit man sie vor dem Umlegen testen kann. Reihenfolge zum
-Scharfschalten: `TODO.md` B24. Der Schalter wirkt nur im Frontend; Adressen in Mails, Vorschauen und Glocke kommen aus
+**Schalter `ORG_SISTERS_LIVE`** (`core/partner-site.ts`, an seit 1.253.2): mit `false` führt von den alten Adressen kein
+Link, Sprung oder Umzugshinweis auf die neuen Schwesteradressen (Rückweg bei einem Fehler). Erkannt werden die neuen
+Hosts immer (Seitenart, Cookie-Domäne, Rückweg, nginx, Besucherzählung). Der Schalter wirkt nur im Frontend; Adressen in Mails, Vorschauen und Glocke kommen aus
 der `.env` (`TURNIER_BASE_URL`, `LEAGUEHUB_BASE_URL`, `KIDHUB_BASE_URL`) und gelten, sobald sie dort stehen.
 Die kurzen Namen `league`, `kid`, `club` zählen überall NUR unter `rookhub.org`.
 
@@ -62,7 +61,7 @@ Turniere laufen seit v0.409.0 als **eigene Seite** unter `turnier.oberschmid.hom
   die API auf, und localStorage/IndexedDB/Push-Abo/PWA hängen an ihr. Teilen-Links tragen auch dort die neue Adresse
   (`publicOrigin()`, nie `location.origin` direkt). Die Schwesterseiten unter `*.oberschmid.homes` springen nach
   rookhub.org — außer der Tab kam von der alten Adresse (`rememberRookHubHome`, installierte App).
-  **Umzugshinweis** (1.244.0, `shared/moved-banner/`; auf den Schwesterseiten seit dem Umzug auf `*.rookhub.org`, erst mit
+  **Umzugshinweis** (1.244.0, `shared/moved-banner/`; auf den Schwesterseiten seit 1.253.2, Schalter
   `ORG_SISTERS_LIVE`): Regeln in `moved-notice.ts`, Darstellung `app-moved-banner` (RookHub, Turnierseite) bzw. `app-moved-strip`
   (LeagueHub, KidHub, ClubHub, Farben über `--moved-*`). Nicht auf geteilten Seiten und Live-Brettern der Schwesterseiten und nicht
   mitten im KidHub-Spiel (`hiddenOn`). Nur auf der alten Adresse, nicht in der installierten App; der

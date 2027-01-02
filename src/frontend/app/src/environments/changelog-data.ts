@@ -11,6 +11,14 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.253.2', date: '2027-01-02', changes: [
+      {
+        en: 'The tournament site, LeagueHub, KidHub and ClubHub have moved to tournament., league., kid. and club.rookhub.org. The old addresses keep working. A notice there takes you to the same page at the new address, along with your sign-in and, in KidHub, your stars.',
+        de: 'Turnierseite, LeagueHub, KidHub und ClubHub sind auf tournament., league., kid. und club.rookhub.org umgezogen. Die alten Adressen funktionieren weiter. Ein Hinweis bringt dich von dort auf dieselbe Seite der neuen Adresse, samt Anmeldung und in KidHub auch mit deinen Sternen.',
+      },
+    ],
+  },
+  {
     version: '1.253.1', date: '2027-01-02', changes: [
       {
         en: 'Your own game: after typing a comment, the first click on a move in a variation counts again.',
