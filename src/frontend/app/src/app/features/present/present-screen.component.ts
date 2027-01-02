@@ -15,6 +15,8 @@ import { boardArrows, moveSquares } from '../../shared/present/present-screen-bo
 import { QrCodeComponent } from '../../shared/qr-code/qr-code.component';
 
 interface Screen { id: string; code: string; codeExpiresAt: string }
+/** Der Bildschirm dieses Reiters, damit ein Neuladen mitten im Vortrag die Kopplung nicht trennt. */
+const SCREEN_KEY = 'rookhub_present_screen';
 
 /**
  * Was das Publikum sieht (`/present`, ohne Konto): als zweites Fenster (Kennung im Anker, Bilder über den BroadcastChannel) oder als
@@ -126,7 +128,7 @@ export class PresentScreenComponent {
       void this.wake?.release().catch(() => undefined);
     });
     void this.stayAwake();
-    if (this.local) this.listen(this.local); else this.create();
+    if (this.local) this.listen(this.local); else this.resume();
   }
 
   connectUrl(code: string): string { return `${publicOrigin()}/present/connect#code=${code}`; }
@@ -148,7 +150,24 @@ export class PresentScreenComponent {
   private post(type: 'hello' | 'bye'): void { this.channel?.postMessage({ type }); }
 
   // ---- eigener Bildschirm ----
+  /** Nach dem Neuladen am selben Bildschirm weiter: der Strom beginnt mit dem letzten Stand. Gibt es ihn nicht mehr, kommt gleich ein neuer Code. */
+  private resume(): void {
+    let saved: Screen | null = null;
+    try { saved = JSON.parse(sessionStorage.getItem(SCREEN_KEY) ?? 'null') as Screen | null; } catch { /* gesperrt */ }
+    if (!saved?.id) { this.create(); return; }
+    this.retries = PresentScreenComponent.Retries;
+    this.watch(saved);
+    this.source!.addEventListener('waiting', () => { if (!this.paired()) this.offer(saved); });
+  }
+
+  /** Code zeigen; ein abgelaufener stünde sonst weiter auf der Leinwand. */
+  private offer(s: Screen): void {
+    this.screen.set(s);
+    this.later(Math.max(10_000, Date.parse(s.codeExpiresAt) - Date.now()), () => { if (!this.paired()) this.create(); });
+  }
+
   private create(): void {
+    try { sessionStorage.removeItem(SCREEN_KEY); } catch { /* gesperrt */ }
     this.source?.close();
     this.frame.set(null);
     this.paired.set(false);
@@ -156,10 +175,9 @@ export class PresentScreenComponent {
     this.http.post<Screen>('/api/presentations/screens', {}).subscribe({
       next: s => {
         this.failed.set(false);
-        this.screen.set(s);
+        try { sessionStorage.setItem(SCREEN_KEY, JSON.stringify(s)); } catch { /* gesperrt: gilt bis zum Neuladen */ }
         this.watch(s);
-        // Ein abgelaufener Code stünde sonst weiter auf der Leinwand.
-        this.later(Math.max(10_000, Date.parse(s.codeExpiresAt) - Date.now()), () => { if (!this.paired()) this.create(); });
+        this.offer(s);
       },
       error: () => { this.screen.set(null); this.failed.set(true); this.later(PresentScreenComponent.RetryMs, () => this.create()); },
     });

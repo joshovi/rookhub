@@ -109,6 +109,7 @@ export const STORAGE_KEYS: readonly StorageKeyEntry[] = [
   d('rookhub_board_view', 'Ansicht anpassen: Vorgaben der Brettseiten'),
   d('rookhub_present_show', 'Präsentation: was das Publikum sieht'),
   { key: 'rookhub_present', cls: 'session', why: 'laufende Präsentation dieses Reiters' },
+  { key: 'rookhub_present_screen', cls: 'session', why: 'Bildschirm fürs Publikum: Kennung, damit ein Neuladen die Kopplung behält' },
   d('rookhub_ui_scale', 'Größe der Oberfläche'),
   d('rookhub_eink', 'E-Ink-Modus'),
   d('rookhub_worksheet_solve_look', 'Geteiltes Aufgabenblatt /w/: Brett farbig oder wie gedruckt (1.135.0)'),

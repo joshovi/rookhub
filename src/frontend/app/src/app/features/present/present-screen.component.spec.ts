@@ -13,6 +13,7 @@ describe('PresentScreenComponent (eigener Bildschirm)', () => {
 
   beforeEach(() => {
     FakeEventSource.reset();
+    sessionStorage.removeItem('rookhub_present_screen');
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslateService({ fallbackLang: 'en' }),
       { provide: EVENT_SOURCE_FACTORY, useValue: FakeEventSource.factory }] });
     http = TestBed.inject(HttpTestingController);
@@ -39,6 +40,30 @@ describe('PresentScreenComponent (eigener Bildschirm)', () => {
     code('654321'); f.detectChanges();
     expect(el.querySelector('.code')!.textContent).toContain('654 321');
     f.destroy(); tick(1000);
+  }));
+
+  it('nach dem Neuladen geht es am selben Bildschirm weiter; gibt es ihn nicht mehr, kommt ein neuer Code', fakeAsync(() => {
+    const first = start();
+    code('123456');
+    FakeEventSource.last().emit('paired', {});
+    first.destroy();
+    const f = start(), el = f.nativeElement as HTMLElement;
+    http.expectNone('/api/presentations/screens');
+    expect(FakeEventSource.last().url).toBe('/api/presentations/screens/id-123456/stream');
+    FakeEventSource.last().emit('frame', { fen: START, flipped: false }); f.detectChanges();
+    expect(el.querySelector('app-chess-board')).not.toBeNull();
+    f.destroy();
+
+    const gone = start();
+    FakeEventSource.last().fail(true); tick(PresentScreenComponent.RetryMs);
+    code('222222'); gone.detectChanges();
+    expect((gone.nativeElement as HTMLElement).querySelector('.code')!.textContent).toContain('222 222');
+    gone.destroy();
+
+    const waiting = start();
+    FakeEventSource.last().emit('waiting', {}); waiting.detectChanges();
+    expect((waiting.nativeElement as HTMLElement).querySelector('.code')!.textContent).withContext('noch nicht gekoppelt: derselbe Code').toContain('222 222');
+    waiting.destroy(); tick(1000);
   }));
 
   it('ein abgelaufener Code wird ersetzt, eine laufende Präsentation nicht', fakeAsync(() => {

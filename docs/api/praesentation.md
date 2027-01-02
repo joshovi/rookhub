@@ -23,7 +23,7 @@ QR-Adresse (`/present/connect#code=…`), die Kennung des Stroms wird in den Pro
 - **`buildFrame`** entscheidet, was das Publikum bekommt: Brett immer, Titel, letzter Zug und Pfeile als Vorgabe, Züge, Kommentar und Engine nur zugeschaltet. Züge gehen nur bis zur gezeigten Stellung.
 - **Zweites Fenster** (`WindowLink`): `BroadcastChannel`, kein Server, kein Konto. Schließt es jemand, endet die Präsentation.
 - **Anderer Bildschirm** (`ScreenLink`): immer nur ein Bild unterwegs, es zählt das neueste.
-- **`/present`**: Seite fürs Publikum. Mit Kennung im Anker das zweite Fenster, sonst zeigt sie Code und QR-Code. **`/present/connect`**: Ziel des QR-Codes; verbunden wird erst auf Knopfdruck, damit ein
+- **`/present`**: Seite fürs Publikum. Mit Kennung im Anker das zweite Fenster, sonst zeigt sie Code und QR-Code; ihre Kennung liegt im `sessionStorage`, ein Neuladen behält die Kopplung. **`/present/connect`**: Ziel des QR-Codes; verbunden wird erst auf Knopfdruck, damit ein
   untergeschobener Link nichts mitlesen lässt.
 - **Neue Seite anbinden**: `presentView()` ergänzen. Heute: eigene und geteilte Partie, Analysebrett, Analyseraum, Puzzles, Endless, Kurse/Bücher/Wochenpost/Woodpecker.
 

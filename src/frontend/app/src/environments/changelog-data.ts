@@ -11,6 +11,14 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.254.1', date: '2027-01-02', changes: [
+      {
+        en: 'Presenting on another screen: reloading the page there no longer ends the connection, it carries on with the current picture.',
+        de: 'Präsentieren auf einem anderen Bildschirm: Wird dort die Seite neu geladen, bleibt die Verbindung bestehen und es geht mit dem aktuellen Bild weiter.',
+      },
+    ],
+  },
+  {
     version: '1.254.0', date: '2027-01-02', changes: [
       {
         en: 'New “Present”: a second window, or another screen such as a projector, shows the audience only the board and what you allow. Another screen is connected with a six-digit code or QR code, also from your phone. It needs no account and can only display. Contributed by joshovi.',
