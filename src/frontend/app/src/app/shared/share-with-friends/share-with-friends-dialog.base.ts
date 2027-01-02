@@ -13,6 +13,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FriendsService } from '../../core/friends.service';
 import { Friend, UserSearchResult } from '../../core/models';
 import { SnackbarService } from '../../core/snackbar.service';
+import { GroupShareApi, ShareGroupsSectionComponent } from './share-groups-section.component';
 
 /** Nutzer, mit dem das Objekt bereits geteilt ist (identisch für Kurs- und Repertoire-Freigaben). */
 export interface ShareRecipient {
@@ -48,6 +49,7 @@ export interface ShareBatchResult {
 export const SHARE_DIALOG_IMPORTS = [
   CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatCheckboxModule, MatSlideToggleModule,
   MatProgressSpinnerModule, IconLabelDirective, TranslatePipe,
+  ShareGroupsSectionComponent,
 ];
 
 export const SHARE_DIALOG_TEMPLATE = `
@@ -120,6 +122,7 @@ export const SHARE_DIALOG_TEMPLATE = `
           <mat-slide-toggle class="share-option" [checked]="o.on" [disabled]="busy" (change)="setOption($event.checked)">{{ tk(o.key) | translate }}</mat-slide-toggle>
           <p class="hint">{{ tk(o.key + 'Hint') | translate }}</p>
         }
+        @if (groupShare) { <app-share-groups-section [api]="groupShare" /> }
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
@@ -295,6 +298,9 @@ export abstract class ShareWithFriendsDialogBase implements OnInit {
       },
     });
   }
+
+  /** Freigabe für Gruppen (nur Repertoires). */
+  readonly groupShare: GroupShareApi | null = null;
 
   /** Zusätzlicher Schalter des Dialogs (Texte `<key>` und `<key>Hint`), sofort gespeichert. */
   protected readonly option: { key: string; on: boolean } | null = null;

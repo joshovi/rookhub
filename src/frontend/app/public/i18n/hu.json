@@ -1197,6 +1197,12 @@
       "gone": "Ez az ismerőskérés már nem létezik – időközben megválaszolták."
     }
   },
+  "shareGroups": {
+    "title": "Megosztás csoportokkal",
+    "hint": "A tagok megnézhetik, letölthetik és gyakorolhatják, de nem módosíthatják. A mentett videók nem kerülnek megosztásra.",
+    "everyone": "minden bejelentkezett felhasználó",
+    "failed": "A megosztást nem sikerült módosítani."
+  },
   "repertoire": {
     "decisions": {
       "title": "Döntések",
@@ -3509,7 +3515,8 @@
         "prep_view": "Felkészülés játékos ellen: bármely játékos keresése a játszmaadatbázisban (Megabase, Lumbra)",
         "prep_manage": "Felkészülés játékos ellen: játszmaadatbázis importálása",
         "ebooks_manage": "E-könyvtár: a szerver könyvtárának beolvasása, minden e-könyv kezelése",
-        "rct_access": "Real Chess Training: bejelentkezés ott a RookHub-fiókkal és a tanfolyam fejezeteinek megnyitása"
+        "rct_access": "Real Chess Training: bejelentkezés ott a RookHub-fiókkal és a tanfolyam fejezeteinek megnyitása",
+        "repertoires_share-groups": "Saját repertoárok megosztása csoportokkal vagy mindenkivel"
       },
       "groupTitle": "Szerepkörök hozzárendelése egy csoporthoz",
       "groupHint": "A csoport minden tagja megkapja ezeket a szerepköröket – aki csatlakozik, azonnal megkapja a jogokat, aki kilép, elveszíti őket.",

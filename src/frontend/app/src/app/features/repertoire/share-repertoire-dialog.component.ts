@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Observable, tap } from 'rxjs';
 import { RepertoireService } from '../../core/repertoire.service';
+import { GroupShare, GroupShareApi } from '../../shared/share-with-friends/share-groups-section.component';
 import {
   SHARE_DIALOG_IMPORTS, SHARE_DIALOG_STYLES, SHARE_DIALOG_TEMPLATE,
   ShareBatchResult, ShareRecipient, ShareWithFriendsDialogBase,
@@ -42,6 +43,13 @@ export class ShareRepertoireDialogComponent extends ShareWithFriendsDialogBase {
   protected override saveOption(on: boolean): Observable<unknown> {
     return this.repertoireService.update(this.data.repertoireId, { ownLinesPrivate: !on }).pipe(tap(() => this.ownLinesChanged(!on)));
   }
+
+  override readonly groupShare: GroupShareApi = {
+    permission: 'repertoires.share-groups',
+    load: () => this.repertoireService.getGroupShares(this.data.repertoireId),
+    share: groupId => this.repertoireService.shareWithGroups(this.data.repertoireId, [groupId]),
+    unshare: groupId => this.repertoireService.unshareGroup(this.data.repertoireId, groupId),
+  };
 
   protected loadRecipients(): Observable<ShareRecipient[]> {
     return this.repertoireService.getShareRecipients(this.data.repertoireId);

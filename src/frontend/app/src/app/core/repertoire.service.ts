@@ -1,3 +1,4 @@
+import type { GroupShare } from '../shared/share-with-friends/share-groups-section.component';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -434,6 +435,19 @@ export class RepertoireService {
   }
 
   /** Erzeugt einen öffentlichen Nur-Ansehen-Link für eine einzelne Linie (liefert das Token). */
+  getGroupShares(id: number): Observable<GroupShare[]> {
+    return this.http.get<GroupShare[]>(`${this.apiUrl}/${id}/group-shares`);
+  }
+
+  /** Kommt zu den vorhandenen dazu; braucht `repertoires.share-groups`. */
+  shareWithGroups(id: number, groupIds: number[]): Observable<GroupShare[]> {
+    return this.http.post<GroupShare[]>(`${this.apiUrl}/${id}/group-shares`, { groupIds });
+  }
+
+  unshareGroup(id: number, groupId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/group-shares/${groupId}`);
+  }
+
   shareLine(id: number, body: { pgn: string; title?: string; chapter?: boolean }): Observable<{ shareToken: string; expiresAt: string | null }> {
     return this.http.post<{ shareToken: string; expiresAt: string | null }>(`${this.apiUrl}/${id}/share-line`, body);
   }

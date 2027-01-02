@@ -1644,6 +1644,12 @@
       "gone": "This friend request no longer exists – it has already been answered."
     }
   },
+  "shareGroups": {
+    "title": "Share with groups",
+    "hint": "Members can view, download and train, not edit. Saved videos are not included.",
+    "everyone": "everyone signed in",
+    "failed": "The sharing could not be changed."
+  },
   "repertoire": {
     "decisions": {
       "title": "Decisions",
@@ -4114,7 +4120,8 @@
         "prep_view": "Player prep: search any player in the game database (Megabase, Lumbra)",
         "prep_manage": "Player prep: import the game database",
         "ebooks_manage": "E-book library: import the server library, manage every e-book",
-        "rct_access": "Real Chess Training: log in there with the RookHub account and open the course chapters"
+        "rct_access": "Real Chess Training: log in there with the RookHub account and open the course chapters",
+        "repertoires_share-groups": "Share your own repertoires with groups or everyone"
       },
       "groupTitle": "Assign roles to a group",
       "groupHint": "Every member of the group has these roles – whoever joins has the rights at once, whoever leaves loses them.",

@@ -1644,6 +1644,12 @@
       "gone": "Ovaj zahtjev za prijateljstvo više ne postoji – već je odgovoren."
     }
   },
+  "shareGroups": {
+    "title": "Podijeli sa skupinama",
+    "hint": "Članovi mogu gledati, preuzimati i trenirati, ali ne i mijenjati. Spremljeni videozapisi nisu uključeni.",
+    "everyone": "svi prijavljeni",
+    "failed": "Dijeljenje nije moguće promijeniti."
+  },
   "repertoire": {
     "decisions": {
       "title": "Odluke",
@@ -4114,7 +4120,8 @@
         "prep_view": "Priprema protiv igrača: pretraži bilo kojeg igrača u bazi partija (Megabase, Lumbra)",
         "prep_manage": "Priprema protiv igrača: uvoz baze partija",
         "ebooks_manage": "Knjižnica e-knjiga: uvoz knjižnice s poslužitelja, upravljanje svim e-knjigama",
-        "rct_access": "Real Chess Training: ondje se prijaviti RookHub računom i otvoriti poglavlja tečaja"
+        "rct_access": "Real Chess Training: ondje se prijaviti RookHub računom i otvoriti poglavlja tečaja",
+        "repertoires_share-groups": "Dijeljenje vlastitih repertoara sa skupinama ili sa svima"
       },
       "groupTitle": "Dodijeli uloge grupi",
       "groupHint": "Svaki član grupe ima ove uloge – tko se pridruži, odmah dobiva prava, tko ode, gubi ih.",

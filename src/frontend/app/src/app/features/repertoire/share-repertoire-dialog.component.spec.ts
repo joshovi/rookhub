@@ -6,6 +6,8 @@ import { ShareRepertoireDialogComponent } from './share-repertoire-dialog.compon
 import { RepertoireService } from '../../core/repertoire.service';
 import { FriendsService } from '../../core/friends.service';
 import { SnackbarService } from '../../core/snackbar.service';
+import { AuthService } from '../../core/auth.service';
+import { AdminService } from '../../core/admin.service';
 
 describe('ShareRepertoireDialogComponent', () => {
   let fixture: ComponentFixture<ShareRepertoireDialogComponent>;
@@ -20,10 +22,11 @@ describe('ShareRepertoireDialogComponent', () => {
   });
 
   beforeEach(async () => {
-    repertoireService = jasmine.createSpyObj('RepertoireService', ['getShareRecipients', 'share', 'unshare', 'update']);
+    repertoireService = jasmine.createSpyObj('RepertoireService', ['getShareRecipients', 'share', 'unshare', 'update', 'getGroupShares']);
     friendsService = jasmine.createSpyObj('FriendsService', ['getFriends']);
     friendsService.getFriends.and.returnValue(of([friend(2, 'alice'), friend(3, 'bob')]));
     repertoireService.getShareRecipients.and.returnValue(of([]));
+    repertoireService.getGroupShares.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [ShareRepertoireDialogComponent],
@@ -31,6 +34,8 @@ describe('ShareRepertoireDialogComponent', () => {
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: { repertoireId: 10, repertoireName: 'X' } },
         { provide: RepertoireService, useValue: repertoireService },
+        { provide: AuthService, useValue: { has: () => false } },
+        { provide: AdminService, useValue: {} },
         { provide: FriendsService, useValue: friendsService },
         { provide: SnackbarService, useValue: jasmine.createSpyObj('SnackbarService', ['info', 'success']) },
       ],

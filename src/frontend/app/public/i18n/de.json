@@ -1644,6 +1644,12 @@
       "gone": "Diese Freundschaftsanfrage gibt es nicht mehr – sie wurde bereits beantwortet."
     }
   },
+  "shareGroups": {
+    "title": "Für Gruppen freigeben",
+    "hint": "Mitglieder dürfen ansehen, herunterladen und trainieren, nicht ändern. Gesicherte Videos gehen dabei nicht mit.",
+    "everyone": "alle Angemeldeten",
+    "failed": "Die Freigabe konnte nicht geändert werden."
+  },
   "repertoire": {
     "decisions": {
       "title": "Entscheidungen",
@@ -4114,7 +4120,8 @@
         "prep_view": "Spielervorbereitung: jeden Spieler im Partiebestand suchen (Megabase, Lumbra)",
         "prep_manage": "Spielervorbereitung: Partiebestand einspielen",
         "ebooks_manage": "E-Book-Bibliothek: Bibliothek vom Server einlesen, jedes E-Book verwalten",
-        "rct_access": "Real Chess Training: dort mit dem RookHub-Konto anmelden und die Kurskapitel öffnen"
+        "rct_access": "Real Chess Training: dort mit dem RookHub-Konto anmelden und die Kurskapitel öffnen",
+        "repertoires_share-groups": "Eigene Repertoires für Gruppen oder alle freigeben"
       },
       "groupTitle": "Rollen einer Gruppe zuweisen",
       "groupHint": "Jedes Mitglied der Gruppe hat diese Rollen – wer dazukommt, hat die Rechte sofort, wer geht, verliert sie.",
