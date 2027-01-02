@@ -107,6 +107,7 @@ export class LiveEngineSession {
     this.engine.setDepth(depthCap);
     this.sub = this.engine.analysis$.subscribe(s => {
       if (!s.fen || s.fen !== this.analyzedFen) return;
+      if (this.paused()) return;   // nach stop() meldet die Engine noch ihr letztes Ergebnis: der Pfeil stünde wieder da
       this.depth.set(s.depth);
       this.nodes.set(s.nodes ?? 0);
       this.rated.set({ fen: s.fen, lines: s.lines });

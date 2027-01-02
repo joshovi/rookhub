@@ -148,13 +148,18 @@ export class GameStudyController {
     return at;
   }
 
-  setComment(node: AnalysisNode, comment: string): void {
+  /** @param redraw `false`: nur speichern, die Ansicht holt {@link redraw} nach. Liefert, ob sich etwas geändert hat. */
+  setComment(node: AnalysisNode, comment: string, redraw = true): boolean {
     const text = comment.trim() || undefined;
     const at = this.resolve(node);
-    if (!at || text === at.comment) return;
+    if (!at || text === at.comment) return false;
     at.comment = text;
-    this.changed();
+    if (redraw) this.rebuild();
+    this.session?.schedule();
+    return true;
   }
+
+  redraw(): void { if (this.active()) this.rebuild(); }
 
   /** Ab dem Zug auf dem Brett löschen; das Brett geht zum Zug davor. Liefert das Rückgängig, `null` an einem Partiezug. */
   remove(): (() => void) | null {

@@ -1068,7 +1068,15 @@ describe('SharedGameComponent', () => {
     text.value = 'Mein Plan'; text.dispatchEvent(new Event('input'));
     page.backToGame();                       // Entwurf gehört dem Variantenzug, nicht dem Zug danach
     fixture.detectChanges();
+    // Wie ein Mausklick auf den Variantenzug: Feld verlassen beim Drücken, die Liste bleibt bis zum Klick stehen (1.253.1).
+    text.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     text.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    expect(el.querySelector('.var-cmt')).toBeNull();
+    text.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    (el.querySelector('.var-move') as HTMLButtonElement).click();
+    expect(page.study.shown()?.san).withContext('Klick nach dem Kommentar zählt').toBe('d4');
+    await new Promise(r => setTimeout(r));
     fixture.detectChanges();
     expect(el.querySelector('.var-cmt')!.textContent).toBe('Mein Plan');
     (el.querySelector('.var-move') as HTMLButtonElement).click();

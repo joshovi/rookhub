@@ -178,6 +178,10 @@ describe('LiveEngineSession', () => {
     session.setPaused(true);
     expect(session.lines()).toEqual([]);
     expect(session.topEval()).toBeNull();
+    // Die Engine meldet nach dem Anhalten noch ihr letztes Ergebnis (1.253.1): kein Pfeil, keine Linien.
+    state$.next({ fen: afterE4, depth: 13, running: false, nodes: 2, nps: 1, lines: [
+      { multipv: 1, depth: 13, scoreType: 'cp', score: 20, evalText: '+0.20', pvUci: ['e7e5'] }] });
+    expect([session.arrows(), session.lines(), session.topEval()]).toEqual([[], [], null]);
   });
 
   it('Linienzahl umstellen: MultiPV neu und dieselbe Stellung noch einmal, Grenzen 1–5', () => {

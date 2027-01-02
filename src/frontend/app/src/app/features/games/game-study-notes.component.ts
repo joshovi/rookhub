@@ -17,7 +17,7 @@ import { GameStudyController } from './game-study-controller';
       <app-calc-annotate-card [strip]="true" [san]="n.san" [placeholder]="n.parent ? ('games.study.commentTo' | translate: { move: name(n) | san:'text' }) : ('games.study.commentStart' | translate)" [commentOnly]="!n.parent" [glyph]="notes().glyph" [evaluation]="notes().evaluation"
                               [comment]="comment()" (commentChange)="type(n, $event)" [commentMaxLength]="maxComment"
                               (glyphPicked)="study().setGlyph($event)" (evalPicked)="study().setEvaluation($event)"
-                              (cleared)="study().clearNotes()" (commentSaved)="saveComment()"><ng-content /></app-calc-annotate-card>
+                              (cleared)="study().clearNotes()" (commentSaved)="leaveField()"><ng-content /></app-calc-annotate-card>
     } @else {
       <p>{{ 'games.study.foreignLine' | translate }}</p>
     }
@@ -42,6 +42,21 @@ export class GameStudyNotesComponent implements OnDestroy {
     return { glyph: (n?.glyph ?? null) as CalcGlyph | null, evaluation: (n?.evaluation ?? null) as CalcEval | null };
   });
 
+  private pressed = false;
+  private released: (() => void) | null = null;
+  private readonly onPress = () => { this.pressed = true; };
+  private readonly onRelease = () => {
+    this.pressed = false;
+    this.released?.();
+    this.released = null;
+  };
+
+  constructor() {
+    document.addEventListener('pointerdown', this.onPress, true);
+    document.addEventListener('pointerup', this.onRelease, true);
+    document.addEventListener('pointercancel', this.onRelease, true);
+  }
+
   name(n: AnalysisNode): string { return moveName(n.fen, n.san); }
 
   comment(): string {
@@ -53,6 +68,18 @@ export class GameStudyNotesComponent implements OnDestroy {
   type(node: AnalysisNode, text: string): void {
     if (this.draft && this.study().resolve(this.draft.node) !== node) this.saveComment();
     this.draft = { node, text };
+  }
+
+  /**
+   * Feld verlassen: gespeichert wird sofort, die Zugliste zeigt es erst nach dem Loslassen. Ein Mausklick nimmt den Fokus schon
+   * beim Drücken — baute sich die Liste dann unter dem Zeiger neu auf, ginge der Klick auf einen Zug verloren.
+   */
+  leaveField(): void {
+    const d = this.draft;
+    this.draft = null;
+    if (!d || !this.study().setComment(d.node, d.text, false)) return;
+    const study = this.study(), redraw = () => setTimeout(() => study.redraw());
+    if (this.pressed) this.released = redraw; else redraw();
   }
 
   saveComment(): void {
@@ -69,5 +96,10 @@ export class GameStudyNotesComponent implements OnDestroy {
     return true;
   }
 
-  ngOnDestroy(): void { this.saveComment(); }
+  ngOnDestroy(): void {
+    document.removeEventListener('pointerdown', this.onPress, true);
+    document.removeEventListener('pointerup', this.onRelease, true);
+    document.removeEventListener('pointercancel', this.onRelease, true);
+    this.saveComment();
+  }
 }

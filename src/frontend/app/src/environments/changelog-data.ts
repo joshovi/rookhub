@@ -11,6 +11,18 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.253.1', date: '2027-01-02', changes: [
+      {
+        en: 'Your own game: after typing a comment, the first click on a move in a variation counts again.',
+        de: 'Eigene Partie: Nach einem getippten Kommentar zählt der erste Klick auf einen Variantenzug wieder.',
+      },
+      {
+        en: 'Your own game: switching off the live engine in a variation no longer leaves its arrow on the board.',
+        de: 'Eigene Partie: Wer die Live-Engine in einer Variante ausschaltet, sieht ihren Pfeil nicht mehr auf dem Brett.',
+      },
+    ],
+  },
+  {
     version: '1.253.0', date: '2027-01-02', changes: [
       {
         en: 'Your own game and its analysis are now one page. A different move on the board is saved as a variation right away, the save status is shown above the move list. The moves of the game itself can be commented on, but not deleted. Contributed by joshovi.',
