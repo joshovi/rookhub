@@ -312,9 +312,12 @@ describe('RepertoireListComponent Karten-Aktionen (⋮-Menü)', () => {
     order.forEach((key, i) => expect(labels[i]).toContain(key));
   });
 
-  it('Handy: ohne Repertoire trägt „Neu“ seinen Kurztext, neben „Gesamtbaum“ nur das Symbol', async () => {
+  it('Handy: „Gesamtbaum“ auch ohne Repertoire, „Neu“ daneben nur als Symbol; „Partien prüfen“ erst mit Repertoire', async () => {
     const shortText = (el: HTMLElement) => inFrame(el, 390, root => getComputedStyle(root.querySelector('.new-short')!).display);
-    expect(shortText((await render([])).nativeElement)).toBe('inline');
+    const empty = (await render([])).nativeElement as HTMLElement;
+    expect(empty.querySelector('.merged-tree-link')).not.toBeNull();
+    expect(empty.querySelector('.game-check-link')).toBeNull();
+    expect(shortText(empty)).toBe('none');
     TestBed.resetTestingModule();
     expect(shortText((await render([rep(1)])).nativeElement)).toBe('none');
   });

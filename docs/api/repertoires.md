@@ -368,6 +368,11 @@ Linie vorkommt, egal über welche Zugfolge.
 **Seite** `/repertoires/tree` (`features/repertoire/merged-tree/`), Knopf „Gesamtbaum“ in der Übersicht und auf der
 Startseiten-Kachel „Repertoires“, Eintrag im ☰-Menü unter Training (Menürecht `repertoires`):
 
+- **Ohne Repertoire oder ohne Auswahl** zeigt die Liste die Datenbankzüge (Quelle, Elo, Tempo und Spielerfilter wie sonst), auch bei
+  ausgeschaltetem Schalter „Datenbankzüge“, der dort fehlt und gespeichert bleibt. Der Grenzwert gilt, leert die Liste aber nie.
+  Darüber ein kurzer Satz mit Knopf zu den Repertoires bzw. zur Auswahl. Ohne Zahlen bleibt der Leersatz. Ein vom Brett oder aus der
+  Liste gespielter Zug wird wie sonst zum Entwurf, solange er von einer bekannten Stellung ausgeht (hier nur der Grundstellung);
+  „Speichern“ fragt dann nach dem Schreibziel.
 - **Zugpfad** in der Adresse (`?moves=e4,c5`, SAN ohne Schachzeichen). Er wird Zug für Zug nachgespielt und beim ersten ungültigen
   gekürzt. Jeder Zug ist ein Verlaufseintrag; ein Farbwechsel ersetzt den aktuellen und behält die Stellung.
 - **Farbe und Auswahl** je Nutzer unter `repertoire.mergedTree` (`{ color, include, exclude }`, siehe

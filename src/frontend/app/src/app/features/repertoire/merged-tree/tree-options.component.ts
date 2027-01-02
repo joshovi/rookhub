@@ -89,10 +89,12 @@ import { PLAYER_YEARS, PlayerRole, TreePlayer } from './tree-player.util';
       <span class="label">{{ 'repertoire.mergedTree.statsRow' | translate }}</span>
       <button mat-stroked-button type="button" class="opt-stats" [disabled]="player() !== null" (click)="statistics.emit()">{{ statsText() }}</button>
     </div>
-    <button type="button" class="row switch database-toggle" [attr.aria-pressed]="display.databaseMovesOn()" (click)="display.toggleDatabaseMoves()">
-      <span class="label">{{ 'repertoire.mergedTree.databaseMoves' | translate }}</span>
-      <mat-icon>{{ display.databaseMovesOn() ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-    </button>
+    @if (databaseSwitch()) {
+      <button type="button" class="row switch database-toggle" [attr.aria-pressed]="display.databaseMovesOn()" (click)="display.toggleDatabaseMoves()">
+        <span class="label">{{ 'repertoire.mergedTree.databaseMoves' | translate }}</span>
+        <mat-icon>{{ display.databaseMovesOn() ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+      </button>
+    }
     <button type="button" class="row switch results-toggle" [attr.aria-pressed]="display.resultsOn()" (click)="display.toggleResults()">
       <span class="label">{{ 'repertoire.mergedTree.results' | translate }}</span>
       <mat-icon>{{ display.resultsOn() ? 'toggle_on' : 'toggle_off' }}</mat-icon>
@@ -140,6 +142,8 @@ export class TreeOptionsComponent {
   readonly statsText = input('');
   /** Darf die Statistik auf einen Spieler umgestellt werden? */
   readonly playerFilter = input(false);
+  /** Schalter „Datenbankzüge“; aus, wenn die Liste ohnehin nur aus ihnen besteht. */
+  readonly databaseSwitch = input(true);
   readonly player = input<TreePlayer | null>(null);
 
   readonly flip = output<void>();

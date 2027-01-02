@@ -24,9 +24,11 @@ import { TreeDisplayService } from './tree-display.service';
       <mat-button-toggle value="evaluation">{{ 'repertoire.mergedTree.evaluation' | translate }}</mat-button-toggle>
     </mat-button-toggle-group>
     <span class="view-toggles">
-      <button mat-icon-button type="button" class="database-toggle" [attr.aria-pressed]="display.databaseMovesOn()" [appIconLabel]="'repertoire.mergedTree.databaseMoves' | translate" (click)="display.toggleDatabaseMoves()">
-        <mat-icon>storage</mat-icon>
-      </button>
+      @if (databaseSwitch()) {
+        <button mat-icon-button type="button" class="database-toggle" [attr.aria-pressed]="display.databaseMovesOn()" [appIconLabel]="'repertoire.mergedTree.databaseMoves' | translate" (click)="display.toggleDatabaseMoves()">
+          <mat-icon>storage</mat-icon>
+        </button>
+      }
       <button mat-icon-button type="button" class="results-toggle" [attr.aria-pressed]="display.resultsOn()" [appIconLabel]="'repertoire.mergedTree.results' | translate" (click)="display.toggleResults()">
         <mat-icon>stacked_bar_chart</mat-icon>
       </button>
@@ -80,5 +82,7 @@ export class TreeListBarComponent {
   readonly filter = input<string | null>(null);
   /** ⚙ zeigen; aus bei der Statistik eines Spielers. */
   readonly settings = input(true);
+  /** Schalter „Datenbankzüge“; aus, wenn die Liste ohnehin nur aus ihnen besteht. */
+  readonly databaseSwitch = input(true);
   readonly statistics = output<void>();
 }

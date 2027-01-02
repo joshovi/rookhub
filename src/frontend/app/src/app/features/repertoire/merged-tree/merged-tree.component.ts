@@ -305,12 +305,17 @@ export class MergedTreeComponent implements OnInit, LeaveConfirm {
   readonly marks = computed(() => moveMarks(this.answer()?.result));
 
   private readonly databaseMoves = computed((): TreeMove[] => {
-    const settings = this.popularity.settings();
-    // Ohne Auswahl fehlte jeder Zug — dann sagt der Leersatz, was zu tun ist.
-    if (!this.display.databaseMovesOn() || !settings || this.error() !== null || this.selectedIds().size === 0) return [];
-    return missingDatabaseMoves(this.moves(), this.shownPopularity(), settings.thresholdPercent)
-      .map(san => ({ san, count: 0, databaseOnly: true }));
+    const settings = this.popularity.settings(), all = this.databaseOnly();
+    if (!(all || this.display.databaseMovesOn()) || !settings || this.error() !== null) return [];
+    const missing = (threshold: number) => missingDatabaseMoves(this.moves(), this.shownPopularity(), threshold);
+    let sans = missing(settings.thresholdPercent);
+    if (all && sans.length === 0) sans = missing(0);   // der Grenzwert darf die Liste nicht leeren
+    return sans.map(san => ({ san, count: 0, databaseOnly: true }));
   });
+
+  /** Kein Repertoire vorhanden oder keins gewählt: die Liste zeigt die Partiedatenbank, unabhängig vom Schalter
+   *  „Datenbankzüge“ und ohne ihn zu ändern. Vor der ersten Antwort ist das offen. */
+  readonly databaseOnly = computed(() => this.answer() !== null && this.selectedIds().size === 0);
 
   // ─── Statistik eines Spielers ───
 

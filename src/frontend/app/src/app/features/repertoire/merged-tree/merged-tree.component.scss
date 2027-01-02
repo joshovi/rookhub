@@ -179,3 +179,6 @@ h1.only { display: flex; align-items: center; min-width: 0; font-size: 24px; }
   height: min(calc(100vh - var(--bottom) + 54px), calc(var(--board-size) + 339px)); }
 .viewer.columns .middle .move-box.open { flex: 1 1 0; height: auto; min-height: 120px; }
 .viewer.columns .middle .engine-panel { flex: 0 1 auto; min-width: 0; }
+
+/* Ohne Repertoire: kurzer Satz mit Knopf über den Datenbankzügen. */
+.database-hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }

@@ -2197,6 +2197,7 @@
       "loadFailed": "Zajedničko stablo nije moguće učitati.",
       "noRepertoires": "Još nemaš repertoara.",
       "noneSelected": "Nijedan repertoar nije odabran.",
+      "databaseShown": "Prikazani su potezi iz baze partija.",
       "noLinesWhite": "U tvom odabiru nijedna linija za bijelog ne počinje iz početne pozicije.",
       "noLinesBlack": "U tvom odabiru nijedna linija za crnog ne počinje iz početne pozicije.",
       "unknown": "Ova se pozicija ne pojavljuje u tvom odabiru.",

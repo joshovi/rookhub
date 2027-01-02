@@ -2197,6 +2197,7 @@
       "loadFailed": "The merged tree could not be loaded.",
       "noRepertoires": "You have no repertoires yet.",
       "noneSelected": "No repertoire is selected.",
+      "databaseShown": "Showing moves from the game database.",
       "noLinesWhite": "No line for White in your selection begins at the starting position.",
       "noLinesBlack": "No line for Black in your selection begins at the starting position.",
       "unknown": "This position does not occur in your selection.",

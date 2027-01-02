@@ -83,13 +83,15 @@ export function recentRepertoires(list: readonly Repertoire[], now: number): Rep
             }
           </mat-form-field>
         }
-        <div class="header-actions" [class.two-actions]="loading || repertoires.length > 0">
-          @if (!loading && !offlineList && repertoires.length > 0) {
-            <!-- Am Handy nur das Symbol, damit Titel und beide Knöpfe in einer Zeile bleiben (DESIGN 5.4). -->
+        <div class="header-actions" [class.two-actions]="loading || !offlineList || repertoires.length > 0">
+          @if (!loading && !offlineList) {
+            <!-- Der Gesamtbaum auch ohne Repertoire: er zeigt dann die Partiedatenbank. Am Handy nur das Symbol, damit Titel und beide Knöpfe in einer Zeile bleiben (DESIGN 5.4). -->
             <a mat-stroked-button class="merged-tree-link" [routerLink]="['/repertoires/tree']"
                [attr.aria-label]="'repertoire.mergedTree.title' | translate" [attr.title]="'repertoire.mergedTree.title' | translate">
               <mat-icon>account_tree</mat-icon><span class="new-long">{{ 'repertoire.mergedTree.title' | translate }}</span>
             </a>
+          }
+          @if (!loading && !offlineList && repertoires.length > 0) {
             <a mat-stroked-button class="game-check-link" [routerLink]="['/repertoires/check']"
                [attr.aria-label]="'repertoire.gameCheck.title' | translate" [attr.title]="'repertoire.gameCheck.title' | translate">
               <mat-icon>fact_check</mat-icon><span class="new-long">{{ 'repertoire.gameCheck.title' | translate }}</span>

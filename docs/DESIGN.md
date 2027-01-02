@@ -2487,7 +2487,11 @@ Neue Komponenten `ChangeDetectionStrategy.OnPush`.
   stehen ohne Prozent: sie zählen Linien, nicht Häufigkeit. Hinweise und Leerzustände stehen im Kasten unter dem Zugpfad,
   damit „Zurück“ immer erreichbar bleibt; beim Laden bleibt der alte Baum stehen und nimmt keine Züge an. „Datenbankzüge“
   ergänzt häufige Züge außerhalb der Auswahl: Zug in normaler Stärke und leiser, rechts kursiv
-  „nicht in deiner Auswahl“ statt der Linienzahl. ⚙ am Handy am Ende der Statistikzeile wie im Lochfinder, Elo und Bedenkzeit als zweite Zeile.
+  „nicht in deiner Auswahl“ statt der Linienzahl. **Ohne Repertoire oder ohne Auswahl** besteht die Liste aus den Datenbankzügen,
+  unabhängig vom Schalter und ohne ihn zu ändern; der Schalter fehlt dann (breit und im Reiter „Optionen“), statt „aus“ zu zeigen. Liegt
+  alles unter dem Grenzwert, stehen alle Züge da. Statt des großen Leersatzes steht darüber ein leiser Satz mit Textknopf („Zurück zu den
+  Repertoires“ bzw. „Repertoires wählen“); ohne Zahlen bleiben Leersatz, Knopf und Hinweis der Statistik. Der Zugang „Gesamtbaum“ in der
+  Repertoire-Übersicht steht auch bei leerer Liste. ⚙ am Handy am Ende der Statistikzeile wie im Lochfinder, Elo und Bedenkzeit als zweite Zeile.
   „Siege und Remis“ (Vorgabe an) zeigt zwischen Zug und Anteil einen Balken Weiß/Remis/Schwarz (16 px,
   Farben wie im Eröffnungs-Explorer, Prozentzahl ab 22 %, Anteile als `aria-label`); ohne Zahlen kein Balken.
   **Zugzeile in zwei Zeilen**: oben Zug, Balken, Anteil, darunter links Linienzahl und Herkunft (langer Name mit Auslassung), rechts
@@ -4007,3 +4011,4 @@ Neue Komponenten `ChangeDetectionStrategy.OnPush`.
 | 2027-01-01 | 1.249.0 · RookHub, öffentliche Startseite (d16) | Kopfleiste auf `/` und `/de` zurückgenommen: „Konto anlegen“ umrandet, „Anmelden“ bis 480 px ohne Füllung; Detailseiten und alle übrigen Gastseiten unverändert (8.1) | Zwei gefüllte Knöpfe mit demselben Ziel, in der Leiste und im Seitenkopf | Entscheidung des Betreibers 01.01.2027, Fund d16-rk-startseite-zwei-hauptknoepfe |
 | 2027-01-01 | 1.249.0 · Gedankenstrich (d16) | Gedankenstrich in allen Sprachen, Oberflächen und Servertexten „ – “ statt „ — “ (6, 5.13, 8.3); in LeagueHub „ · “ zwischen Brettangabe und Paarung | Beide Striche standen gemischt, in `en.json` rund 500-mal „ — “ | Entscheidung des Betreibers 01.01.2027, Fund d16-rk-en-gedankenstrich-gemischt |
 | 2027-01-02 | Lösch-Rückfragen | Die Rückfrage nennt, was gelöscht wird, und was mitgeht (5.6) | Bisher „Diese … löschen?“ ohne Namen | Entscheidung des Betreibers 02.01.2027 |
+| 2027-01-02 | Gesamtbaum ohne Repertoire | Ohne Repertoire oder Auswahl zeigt die Liste die Partiedatenbank mit kurzem Satz und Knopf, ohne Schalter „Datenbankzüge“; Zugang auch bei leerer Liste (8.1) | Bisher keine Züge, obwohl die Partiezahlen geladen waren | Entscheidung des Betreibers 02.01.2027 |

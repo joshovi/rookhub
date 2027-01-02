@@ -2197,6 +2197,7 @@
       "loadFailed": "Der Gesamtbaum konnte nicht geladen werden.",
       "noRepertoires": "Du hast noch keine Repertoires.",
       "noneSelected": "Es ist kein Repertoire ausgewählt.",
+      "databaseShown": "Gezeigt werden die Züge aus der Partiedatenbank.",
       "noLinesWhite": "In deiner Auswahl beginnt keine Linie für Weiß in der Grundstellung.",
       "noLinesBlack": "In deiner Auswahl beginnt keine Linie für Schwarz in der Grundstellung.",
       "unknown": "Diese Stellung kommt in deiner Auswahl nicht vor.",

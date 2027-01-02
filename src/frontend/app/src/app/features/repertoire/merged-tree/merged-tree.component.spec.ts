@@ -1300,14 +1300,94 @@ describe('MergedTreeComponent', () => {
     expect(page.draft()!.newMoves).toEqual(['c4']);
   }));
 
-  it('ohne ausgewähltes Repertoire keine Datenbankzüge', fakeAsync(() => {
-    localStorage.setItem('rh.repertoire.treeDatabaseMoves', '1');
-    setup(); position = () => of(STATS);
-    mergedTree.and.returnValue(of(res([], { repertoires: [rep(1, { selected: false })] })));
-    open('');
-    page.scope.set({ color: 'w', include: [], exclude: [1] }); settle();
-    expect(items().length).toBe(0);
-  }));
+  describe('ohne Repertoire die Partiedatenbank', () => {
+    const none = { none: [] as MergedTreeRepertoire[], unselected: [rep(1, { selected: false })] };
+    const noSelection = (repertoires: MergedTreeRepertoire[], saved: unknown = null) => {
+      setup(saved); position = () => of(STATS);
+      mergedTree.and.callFake((fen: string) => of(res([], { repertoires, known: fen.includes('PPPPPPPP') })));
+    };
+    const hint = () => el().querySelector<HTMLElement>('.database-hint');
+    const unselected = { color: 'w', include: [], exclude: [1] };
+
+    for (const [name, reps, saved, button] of [
+      ['kein Repertoire', none.none, null, 'repertoire.detail.backToList'],
+      ['keins ausgewählt', none.unselected, unselected, 'repertoire.mergedTree.choose'],
+    ] as const) {
+      it(`${name}: Züge trotz ausgeschaltetem Schalter, kurzer Hinweis mit Knopf, Schalter bleibt gespeichert`, fakeAsync(() => {
+        noSelection([...reps], saved); open();
+        expect(sansShown()).withContext('ab dem Grenzwert').toEqual(['d4', 'c4', 'e4']);
+        expect(items()[0].classList).toContain('database-only');
+        expect(hint()!.textContent).toContain('repertoire.mergedTree.databaseShown');
+        expect(hint()!.querySelector('a, button')!.textContent).toContain(button);
+        expect(el().querySelector('.tree-panel .empty-state')).toBeNull();
+        expect(el().querySelector('.database-toggle')).withContext('hier nicht abschaltbar').toBeNull();
+        expect(page.display.databaseMovesOn()).toBeFalse();
+        expect(localStorage.getItem('rh.repertoire.treeDatabaseMoves')).toBeNull();
+      }));
+    }
+
+    it('spielen, auch tiefer, und zurück; kein Entwurf aus einer unbekannten Stellung', fakeAsync(() => {
+      noSelection([]);
+      position = () => of({ status: 'ok', total: 100, moves: [{ san: 'd5', games: 60 }, { san: 'c5', games: 40 }] });
+      open('?moves=d4'); settle();
+      items()[0].click(); settle();
+      expect(url()).toContain('moves=d4,d5');
+      expect(page.draft()).toBeNull();
+      page.back(); settle();
+      expect(url()).toContain('moves=d4&');
+      page.onBoardMove({ from: 'c7', to: 'c5', san: 'c5', fen: 'x' } as UserBoardMove); settle();
+      expect(url()).toContain('moves=d4,c5');
+      expect(page.draft()).toBeNull();
+    }));
+
+    it('Schalter an: dasselbe, und er bleibt gespeichert an', fakeAsync(() => {
+      localStorage.setItem('rh.repertoire.treeDatabaseMoves', '1');
+      noSelection([]); open();
+      expect(sansShown()).toEqual(['d4', 'c4', 'e4']);
+      expect(localStorage.getItem('rh.repertoire.treeDatabaseMoves')).toBe('1');
+    }));
+
+    it('liegt alles unter dem Grenzwert, stehen trotzdem alle Züge da', fakeAsync(() => {
+      noSelection([]); settings = () => ({ source: 'local', database: 'masters', ratings: [], speeds: [], thresholdPercent: 90 }); open();
+      expect(sansShown()).toEqual(['d4', 'c4', 'e4', 'a3']);
+    }));
+
+    it('ohne Zahlen bleiben Leersatz samt Knopf und der Hinweis der Statistik', fakeAsync(() => {
+      noSelection([]); position = () => of({ status: 'failed', total: 0, moves: [] }); open();
+      expect(items().length).toBe(0);
+      expect(hint()).toBeNull();
+      expect(el().querySelector('.tree-panel .empty-state')!.textContent).toContain('repertoire.mergedTree.noRepertoires');
+      expect(el().querySelector('.pop-source.note')!.textContent).toContain('repertoire.tree.popFailed');
+    }));
+
+    it('Handy: Statistikzeile und ⚙ da, der Schalter im Reiter „Optionen“ fehlt', fakeAsync(() => {
+      noSelection([]); narrow.set(true); open();
+      expect(sansShown()).toEqual(['d4', 'c4', 'e4']);
+      expect(el().querySelector('.pop-source')).not.toBeNull();
+      expect(hint()).not.toBeNull();
+      page.tab.set('options'); settle();
+      expect(el().querySelector('app-tree-options .results-toggle')).not.toBeNull();
+      expect(el().querySelector('app-tree-options .database-toggle')).toBeNull();
+    }));
+
+    it('Handy ohne Zahlen: wie bisher ohne Statistikzeile', fakeAsync(() => {
+      noSelection([]); position = () => of({ status: 'ok', total: 0, moves: [] }); narrow.set(true); open();
+      expect(el().querySelector('.pop-source')).toBeNull();
+      expect(el().querySelector('.tree-panel .empty-state')).not.toBeNull();
+    }));
+
+    it('mit Auswahl bleibt alles wie bisher: ohne Schalter keine Datenbankzüge, kein Hinweis', fakeAsync(() => {
+      setup(); position = () => of(STATS); open();
+      expect(sansShown()).toEqual(['e4', 'd4']);
+      expect(hint()).toBeNull();
+      expect(el().querySelector('.database-toggle')!.getAttribute('aria-pressed')).toBe('false');
+    }));
+
+    it('vor der ersten Antwort keine Datenbankzüge', fakeAsync(() => {
+      setup(); position = () => of(STATS); mergedTree.and.returnValue(new Subject()); open();
+      expect(items().length).toBe(0);
+    }));
+  });
 
   it('⚙ speichert die neue Statistik-Auswahl und lädt nur die Statistik neu', fakeAsync(() => {
     setup(); const calls = jasmine.createSpy('position').and.callFake(() => of(STATS)); position = calls; open();

@@ -1750,6 +1750,7 @@
       "loadFailed": "A közös fa nem tölthető be.",
       "noRepertoires": "Még nincs repertoárod.",
       "noneSelected": "Nincs kiválasztott repertoár.",
+      "databaseShown": "A játszma-adatbázis lépései láthatók.",
       "noLinesWhite": "A kiválasztásodban egyetlen világos vonal sem indul az alapállásból.",
       "noLinesBlack": "A kiválasztásodban egyetlen sötét vonal sem indul az alapállásból.",
       "unknown": "Ez az állás nem fordul elő a kiválasztásodban.",
