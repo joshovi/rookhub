@@ -11,6 +11,22 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.254.0', date: '2027-01-02', changes: [
+      {
+        en: 'New “Present”: a second window, or another screen such as a projector, shows the audience only the board and what you allow. Another screen is connected with a six-digit code or QR code, also from your phone. It needs no account and can only display. Contributed by joshovi.',
+        de: 'Neu „Präsentieren“: Ein zweites Fenster oder ein anderer Bildschirm, z. B. der Beamer, zeigt dem Publikum nur das Brett und was du freigibst. Ein anderer Bildschirm wird über einen sechsstelligen Code oder QR-Code verbunden, auch vom Handy aus. Er braucht kein Konto und kann nur anzeigen. Beitrag von joshovi.',
+      },
+      {
+        en: 'Presenting works from games, the analysis board, the analysis room, puzzles, endless and courses. Title, arrows, moves, comment and evaluation can be switched for the audience, and the picture can be frozen.',
+        de: 'Präsentieren geht aus Partien, Analysebrett, Analyseraum, Puzzles, Endless und Kursen. Titel, Pfeile, Züge, Kommentar und Bewertung lassen sich fürs Publikum schalten, und das Bild lässt sich einfrieren.',
+      },
+      {
+        en: 'With a puzzle, the audience only sees the position until you press “Show solution”. Presented puzzles do not count towards your statistics unless you switch that on. Woodpecker puzzles always count.',
+        de: 'Bei einer Aufgabe sieht das Publikum nur die Stellung, bis du „Lösung zeigen“ drückst. Präsentierte Aufgaben zählen nicht für deine Statistik, außer du schaltest es ein. Woodpecker-Aufgaben zählen immer.',
+      },
+    ],
+  },
+  {
     version: '1.253.2', date: '2027-01-02', changes: [
       {
         en: 'The tournament site, LeagueHub, KidHub and ClubHub have moved to tournament., league., kid. and club.rookhub.org. The old addresses keep working. A notice there takes you to the same page at the new address, along with your sign-in and, in KidHub, your stars.',
