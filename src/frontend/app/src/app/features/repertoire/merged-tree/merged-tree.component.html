@@ -170,8 +170,10 @@
           <!-- Handy, noch kein Zug: ohne Statistikzeile passen Satz und Knopf über die Reiter. Ohne Auswahl stehen dort Datenbankzüge
                oder ein Hinweis der Statistik, dann bleibt die Zeile. -->
           @let databaseList = databaseOnly() && shownMoves().length > 0;
+          <!-- Die Zahlen sind noch unterwegs: dann weder der Leersatz noch das Handy ohne Statistikzeile. -->
+          @let waiting = databaseOnly() && !databaseList && popularity.loading();
           @let bare = mobile() && !player() && (view() === 'noLines'
-            || ((view() === 'noneSelected' || view() === 'noRepertoires') && !databaseList && !popularity.note()));
+            || ((view() === 'noneSelected' || view() === 'noRepertoires') && !databaseList && !waiting && !popularity.note()));
           <app-repertoire-tree
             [children]="gamesShown() ? [] : shownMoves()"
             [breadcrumbs]="crumbs()"
@@ -181,6 +183,7 @@
             [popularityLoading]="gamesShown() ? playerGames.loading() || playerGames.loadingMore() : loading() || popularity.loading()"
             [popularityNote]="gamesShown() || bare ? null : popularity.note()"
             [resultBars]="display.resultsOn()"
+            [markDatabase]="!databaseOnly()"
             [twoLines]="true"
             [trends]="trends()"
             [evaluations]="evaluations()"
@@ -212,7 +215,7 @@
                       <span>{{ 'repertoire.mergedTree.databaseShown' | translate }}</span>
                       <a mat-button [routerLink]="['/repertoires']">{{ 'repertoire.detail.backToList' | translate }}</a>
                     </div>
-                  } @else {
+                  } @else if (!waiting) {
                   <div class="empty-state">
                     <p>{{ 'repertoire.mergedTree.noRepertoires' | translate }}</p>
                     <a mat-stroked-button [routerLink]="['/repertoires']">{{ 'repertoire.detail.backToList' | translate }}</a>
@@ -225,7 +228,7 @@
                       <span>{{ 'repertoire.mergedTree.databaseShown' | translate }}</span>
                       <button mat-button type="button" (click)="chooseRepertoires()">{{ 'repertoire.mergedTree.choose' | translate }}</button>
                     </div>
-                  } @else {
+                  } @else if (!waiting) {
                   <div class="empty-state">
                     <p>{{ 'repertoire.mergedTree.noneSelected' | translate }}</p>
                     <button mat-stroked-button type="button" (click)="chooseRepertoires()">{{ 'repertoire.mergedTree.choose' | translate }}</button>

@@ -2491,7 +2491,8 @@ Neue Komponenten `ChangeDetectionStrategy.OnPush`.
   unabhängig vom Schalter und ohne ihn zu ändern; der Schalter fehlt dann (breit und im Reiter „Optionen“), statt „aus“ zu zeigen. Liegt
   alles unter dem Grenzwert, stehen alle Züge da. Statt des großen Leersatzes steht darüber ein leiser Satz mit Textknopf („Zurück zu den
   Repertoires“ bzw. „Repertoires wählen“); ohne Zahlen bleiben Leersatz, Knopf und Hinweis der Statistik. Der Zugang „Gesamtbaum“ in der
-  Repertoire-Übersicht steht auch bei leerer Liste. ⚙ am Handy am Ende der Statistikzeile wie im Lochfinder, Elo und Bedenkzeit als zweite Zeile.
+  Repertoire-Übersicht steht auch bei leerer Liste. Ohne Auswahl stehen die Datenbankzüge in normaler Stärke und ohne
+  „nicht in deiner Auswahl“. ⚙ am Handy am Ende der Statistikzeile wie im Lochfinder, Elo und Bedenkzeit als zweite Zeile.
   „Siege und Remis“ (Vorgabe an) zeigt zwischen Zug und Anteil einen Balken Weiß/Remis/Schwarz (16 px,
   Farben wie im Eröffnungs-Explorer, Prozentzahl ab 22 %, Anteile als `aria-label`); ohne Zahlen kein Balken.
   **Zugzeile in zwei Zeilen**: oben Zug, Balken, Anteil, darunter links Linienzahl und Herkunft (langer Name mit Auslassung), rechts

@@ -129,10 +129,10 @@ const EVAL_SOURCE: Record<PositionEvaluation['source'], string> = {
           @let evaluation = evaluationOf(child);
           @let mark = markOf(child);
           <div class="child-row" [class.two-lines]="twoLines()" [class.with-eval]="evaluations()">
-          <div class="child-item" role="button" tabindex="0" [class.variation-only]="child.variationOnly" [class.database-only]="child.databaseOnly"
+          <div class="child-item" role="button" tabindex="0" [class.variation-only]="child.variationOnly" [class.database-only]="child.databaseOnly && markDatabase()"
                [class.displaced]="child.displaced"
                [class.has-origin]="child.sources?.length" (click)="nodeSelected.emit(child.san)"
-               [attr.aria-label]="figurine() ? (child.san | san:'spoken') + (mark?.sign ?? '') + ' ' + (resultsOf(child) ? ('repertoire.tree.resultsLabel' | translate: resultsOf(child)!) + ', ' : '') + (shareOf(child) ?? '') + ' ' + ((child.databaseOnly ? 'repertoire.tree.databaseOnly' : child.count === 1 ? 'repertoire.tree.lineCount' : 'repertoire.tree.lineCountPlural') | translate: { count: child.count }) : null"
+               [attr.aria-label]="figurine() ? (child.san | san:'spoken') + (mark?.sign ?? '') + ' ' + (resultsOf(child) ? ('repertoire.tree.resultsLabel' | translate: resultsOf(child)!) + ', ' : '') + (shareOf(child) ?? '') + ' ' + (child.databaseOnly && !markDatabase() ? '' : (child.databaseOnly ? 'repertoire.tree.databaseOnly' : child.count === 1 ? 'repertoire.tree.lineCount' : 'repertoire.tree.lineCountPlural') | translate: { count: child.count }) : null"
                (keydown.enter)="nodeSelected.emit(child.san)" (keydown.space)="$event.preventDefault(); nodeSelected.emit(child.san)">
             <span class="child-san">{{ child.san | san }}{{ mark?.sign }}</span>
             @if (evaluation; as e) {
@@ -237,7 +237,7 @@ const EVAL_SOURCE: Record<PositionEvaluation['source'], string> = {
           @if (emptyKey(); as key) { <div class="empty-state">{{ key | translate }}</div> }
         }
       </div>
-      <ng-template #lineCount let-child><span class="child-count">{{ child.databaseOnly ? ('repertoire.tree.databaseOnly' | translate) : (child.count === 1 ? 'repertoire.tree.lineCount' : 'repertoire.tree.lineCountPlural') | translate: { count: child.count } }}</span></ng-template>
+      <ng-template #lineCount let-child>@if (!child.databaseOnly || markDatabase()) {<span class="child-count">{{ child.databaseOnly ? ('repertoire.tree.databaseOnly' | translate) : (child.count === 1 ? 'repertoire.tree.lineCount' : 'repertoire.tree.lineCountPlural') | translate: { count: child.count } }}</span>}</ng-template>
     </div>
   `,
   styles: [`
@@ -398,6 +398,8 @@ export class RepertoireTreeComponent implements OnChanges {
   readonly sourceLine = input(true);
   /** ⚙ an der Statistikzeile (Quelle, Elo, Tempo …). */
   readonly statsButton = input(false);
+  /** Datenbankzüge als „nicht in deiner Auswahl“ kennzeichnen; aus, wenn es keine Auswahl gibt. */
+  readonly markDatabase = input(true);
   /** Geltende Elo-/Tempo-Auswahl als Text, eigene Zeile unter der Quelle. */
   readonly statsFilter = input<string | null>(null);
 

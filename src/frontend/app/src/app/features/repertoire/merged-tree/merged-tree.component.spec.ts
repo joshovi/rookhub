@@ -1316,7 +1316,8 @@ describe('MergedTreeComponent', () => {
       it(`${name}: Züge trotz ausgeschaltetem Schalter, kurzer Hinweis mit Knopf, Schalter bleibt gespeichert`, fakeAsync(() => {
         noSelection([...reps], saved); open();
         expect(sansShown()).withContext('ab dem Grenzwert').toEqual(['d4', 'c4', 'e4']);
-        expect(items()[0].classList).toContain('database-only');
+        expect(items()[0].classList).withContext('ohne Auswahl nicht nachrangig').not.toContain('database-only');
+        expect(items()[0].parentElement!.textContent).not.toContain('repertoire.tree.databaseOnly');
         expect(hint()!.textContent).toContain('repertoire.mergedTree.databaseShown');
         expect(hint()!.querySelector('a, button')!.textContent).toContain(button);
         expect(el().querySelector('.tree-panel .empty-state')).toBeNull();
@@ -1381,6 +1382,25 @@ describe('MergedTreeComponent', () => {
       expect(sansShown()).toEqual(['e4', 'd4']);
       expect(hint()).toBeNull();
       expect(el().querySelector('.database-toggle')!.getAttribute('aria-pressed')).toBe('false');
+    }));
+
+    it('solange die Zahlen laden, kein Leersatz; am Handy bleibt die Statistikzeile', fakeAsync(() => {
+      noSelection([]); const numbers = new Subject<typeof STATS>(); position = () => numbers; narrow.set(true); open();
+      expect(el().querySelector('.tree-panel .empty-state')).toBeNull();
+      expect(el().querySelector('app-repertoire-tree .pop-bar mat-progress-bar')).not.toBeNull();
+      expect(el().querySelector('.tree-panel .opens, .tree-panel .pop-source, .tree-panel .with-button, .tree-panel .pop-bar')).not.toBeNull();
+      numbers.next(STATS); numbers.complete(); settle();
+      expect(sansShown()).toEqual(['d4', 'c4', 'e4']);
+    }));
+
+    it('nach dem Anhaken bleibt die Liste stehen, bis die neue Antwort da ist', fakeAsync(() => {
+      noSelection(none.unselected, unselected); open();
+      mergedTree.and.returnValue(new Subject());
+      dialogOpen.and.returnValue({ afterClosed: () => of(new Set([1])) });
+      page.chooseRepertoires(); settle();
+      expect(sansShown()).toEqual(['d4', 'c4', 'e4']);
+      expect(hint()).not.toBeNull();
+      expect(el().querySelector('.tree-panel .empty-state')).toBeNull();
     }));
 
     it('vor der ersten Antwort keine Datenbankzüge', fakeAsync(() => {

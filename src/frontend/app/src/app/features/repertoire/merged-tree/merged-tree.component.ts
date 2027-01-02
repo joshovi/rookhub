@@ -315,7 +315,11 @@ export class MergedTreeComponent implements OnInit, LeaveConfirm {
 
   /** Kein Repertoire vorhanden oder keins gewählt: die Liste zeigt die Partiedatenbank, unabhängig vom Schalter
    *  „Datenbankzüge“ und ohne ihn zu ändern. Vor der ersten Antwort ist das offen. */
-  readonly databaseOnly = computed(() => this.answer() !== null && this.selectedIds().size === 0);
+  readonly databaseOnly = computed(() => {
+    // Aus der Antwort wie `view()`: nach einer neuen Auswahl gilt bis zur nächsten Antwort der alte Stand.
+    const a = this.answer();
+    return a !== null && !a.result.repertoires.some(r => r.selected);
+  });
 
   // ─── Statistik eines Spielers ───
 
