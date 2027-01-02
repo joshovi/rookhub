@@ -267,6 +267,7 @@ export type NextStep = 'analyze' | 'running' | 'mistakes' | 'replayed' | null;
                   @if (g.summary; as s) { <mat-icon class="meta-icon" aria-hidden="true">{{ s.status === 'done' ? 'article' : 'hourglass_top' }}</mat-icon> }
                   {{ (g.playedAt || g.createdAt) | date:'shortDate' }} · {{ placeOf(g) }} ·
                   @if (analysisState(g) === 'done') { {{ accuracy(g) }} } @else { {{ (moves === 1 ? 'games.movesCountOne' : 'games.movesCount') | translate:{ count: moves } }} }
+                  @if (g.hasAnalysisTree) { · {{ 'games.ownAnalysis' | translate }} }
                 </span>
               </div>
               <!-- Woher: Turnier (0.954.0), sonst Plattform und Modus; darunter Liga/Jahrgang und eigene Tags. -->
@@ -275,7 +276,9 @@ export type NextStep = 'analyze' | 'running' | 'mistakes' | 'replayed' | null;
                 <mat-icon class="src" [matTooltip]="sourceLabel(g.source)">{{ sourceIcon(g.source) }}</mat-icon>
                 <span class="place-text">
                   <span class="event" [title]="placeOf(g)">{{ placeOf(g) }}</span>
-                  @if (more) { <span class="row-meta classifiers" [title]="more">{{ more }}</span> }
+                  @if (more || g.hasAnalysisTree) {
+                    <span class="row-meta classifiers" [title]="more">@if (g.hasAnalysisTree) { <span class="own-analysis" [matTooltip]="'games.ownAnalysisHint' | translate">{{ 'games.ownAnalysis' | translate }}</span>@if (more) { · } }{{ more }}</span>
+                  }
                 </span>
               </div>
               <span class="tc wide-only col-extra">@if (timeControl(g); as tc) { {{ 'games.tc.' + tc.key | translate: tc.params }} }</span>
@@ -371,6 +374,11 @@ export type NextStep = 'analyze' | 'running' | 'mistakes' | 'replayed' | null;
                   <button mat-menu-item class="pgn-download" (click)="downloadPgn(g)">
                     <mat-icon>file_download</mat-icon><span>{{ 'common.downloadPgn' | translate }}</span>
                   </button>
+                  @if (g.hasAnalysisTree) {
+                    <button mat-menu-item class="pgn-analysis" (click)="downloadAnalysisPgn(g)">
+                      <mat-icon>account_tree</mat-icon><span>{{ 'games.pgnWithAnalysis' | translate }}</span>
+                    </button>
+                  }
                   <!-- Partieformular (0.529.0): das Foto bleibt an der Partie; korrigieren geht bei jeder Partie. -->
                   @if (g.scanId) {
                     <button mat-menu-item (click)="photo(g, false)">
@@ -846,6 +854,8 @@ export class GamesListComponent implements OnInit {
     this.actions.copyPgnOf(g.id);
   }
 
+  downloadAnalysisPgn(g: SavedGame): void { this.actions.downloadAnalysisPgnOf(g.id); }
+
   /** PGN nachladen und als Datei „Weiß Schwarz_Datum.pgn“ speichern (wie auf der Partieseite). */
   downloadPgn(g: SavedGame): void {
     this.actions.downloadPgnOf(g.id);
@@ -853,7 +863,7 @@ export class GamesListComponent implements OnInit {
 
   /** Löschen mit Rückfrage; danach fällt die Zeile aus der Liste. */
   remove(g: SavedGame): void {
-    this.actions.deleteGame(g.id).subscribe(() => {
+    this.actions.deleteGame(g).subscribe(() => {
       this.games = this.games.filter(x => x.id !== g.id);
       this.unsearched = this.unsearched.filter(x => x.id !== g.id);
       this.refreshCounts();
