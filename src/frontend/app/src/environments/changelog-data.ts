@@ -11,6 +11,14 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.252.1', date: '2027-01-02', changes: [
+      {
+        en: 'If you were already signed in on rookhub.org, the new addresses tournament., league., kid. and club.rookhub.org now recognise you without signing in again.',
+        de: 'Wer auf rookhub.org schon angemeldet war, wird auf den neuen Adressen tournament., league., kid. und club.rookhub.org jetzt erkannt, ohne sich neu anzumelden.',
+      },
+    ],
+  },
+  {
     version: '1.252.0', date: '2027-01-02', changes: [
       {
         en: 'Your own analysis now stays with the game: a PGN upload keeps variations, symbols and comments, and “Save to my games” on the analysis board takes them along. If the game already has an analysis, only new moves and comments are added and nothing is overwritten. Contributed by joshovi.',
