@@ -991,6 +991,8 @@ Aktionen und Querverweise, nie der Rückweg (d16). Gäste (öffentlicher Kurs ü
 - Nach dem Absenden steht das Ergebnis im Bild; Zeilen, die nicht übernommen wurden, bleiben zum Korrigieren im Feld. Nach einer
   Korrektur ist ein neuer Versuch möglich (PGN hochladen, Stellungen einfügen). (1.245.3)
 
+**Freigabe an Gruppen im Teilen-Dialog:** eigener Abschnitt unter den Personen, je Gruppe ein Haken, sofort gespeichert (wie der Schalter darüber, kein eigener Knopf); „Everyone“ trägt den Zusatz „alle Angemeldeten“. Der Hinweis nennt, was Mitglieder dürfen und was nicht mitgeht. Ohne Recht erscheint der Abschnitt nur, solange Freigaben bestehen, und listet nur diese.
+
 ### 5.7 Snackbars
 
 Nur über `SnackbarService` (`core/snackbar.service.ts`, 82 Dateien; roh `MatSnackBar` nur noch 1×). Text kommt
@@ -4007,3 +4009,4 @@ Neue Komponenten `ChangeDetectionStrategy.OnPush`.
 | 2027-01-01 | 1.249.0 · RookHub, öffentliche Startseite (d16) | Kopfleiste auf `/` und `/de` zurückgenommen: „Konto anlegen“ umrandet, „Anmelden“ bis 480 px ohne Füllung; Detailseiten und alle übrigen Gastseiten unverändert (8.1) | Zwei gefüllte Knöpfe mit demselben Ziel, in der Leiste und im Seitenkopf | Entscheidung des Betreibers 01.01.2027, Fund d16-rk-startseite-zwei-hauptknoepfe |
 | 2027-01-01 | 1.249.0 · Gedankenstrich (d16) | Gedankenstrich in allen Sprachen, Oberflächen und Servertexten „ – “ statt „ — “ (6, 5.13, 8.3); in LeagueHub „ · “ zwischen Brettangabe und Paarung | Beide Striche standen gemischt, in `en.json` rund 500-mal „ — “ | Entscheidung des Betreibers 01.01.2027, Fund d16-rk-en-gedankenstrich-gemischt |
 | 2027-01-02 | Lösch-Rückfragen | Die Rückfrage nennt, was gelöscht wird, und was mitgeht (5.6) | Bisher „Diese … löschen?“ ohne Namen | Entscheidung des Betreibers 02.01.2027 |
+| 2027-01-02 | Repertoire-Freigabe an Gruppen | Abschnitt mit Haken je Gruppe im Teilen-Dialog, sofort gespeichert (5.6) | Wenige Gruppen, jederzeit zurücknehmbar; ohne Recht bleibt der Dialog wie bisher | Auftrag des Betreibers 02.01.2027 |

@@ -94,3 +94,13 @@ Trainingsziel-Vorlage. Das wirkt über beliebig viele Stufen (A ⊂ B ⊂ C ⇒ 
   mit „· Gruppe“ und ohne ✕ (entfernen nur in ihrer eigenen Gruppe), darunter „Enthaltene Gruppen“ (Chips mit ✕,
   Auswahl „Gruppe aufnehmen“) und „Diese Gruppe steckt selbst in: …“.
 * `AdminUserDto.Groups` (Benutzerliste) zeigt weiter nur die DIREKTEN Gruppen.
+
+## Repertoire-Freigaben an Gruppen
+
+Neben Kursen (`BookGroupAccesses`) und E-Books kann eine Gruppe persönliche Repertoires freigegeben bekommen (`RepertoireGroupAccesses`, Recht `repertoires.share-groups`, Einzelheiten in `repertoires.md`). `GET /api/admin/groups/options` ist auch mit diesem Recht erreichbar (nur Id, Name, Everyone, Mitgliederzahl). Löschen einer Gruppe entfernt ihre Freigaben.
+
+## Liste der Rechte
+
+Quelle: `Models/Permissions.cs` (`Permissions.All`); Namen und Beschreibungen unter `admin.roles.perm.*`. Die Rolle `admin` hat alle, jede andere nur, was man ihr zuordnet.
+
+`users.manage`, `books.manage`, `puzzles.manage`, `daily.manage`, `weeklyposts.manage`, `groups.manage`, `messages.admin`, `chessable.admin`, `ci.view`, `menu.manage`, `catalog.manage`, `tournaments.manage`, `roles.manage`, `league.view`, `league.manage`, `league.contribute`, `club.manage`, `club.trainer`, `prep.view`, `prep.manage`, `ebooks.manage`, `rct.access`, `repertoires.share-groups` (eigene Repertoires für Gruppen oder alle freigeben).
