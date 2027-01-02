@@ -168,6 +168,19 @@ public class RepertoireGroupShareApiTests(RepertoireGroupShareFixture fixture)
         var lookup = await member.PostAsJsonAsync("/api/repertoires/position-lookup",
             new { fen = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2" });
         Assert.Contains("Muster", await lookup.Content.ReadAsStringAsync());
+        // Die übrigen Suchwege (Linien-Speicher, Kommentare, Partienprüfung, Katalog-Liste) übersetzt MariaDB ebenfalls.
+        const string afterE4E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+        foreach (var (url, body) in new (string, object)[]
+                 {
+                     ("position-tree", new { fen = afterE4E5 }), ("similar-positions", new { fen = afterE4E5 }),
+                     ("position-comments", new { fen = afterE4E5, color = "w" }), ("game-check", new { from = "2026-01-01" }),
+                 })
+        {
+            var res = await member.PostAsJsonAsync("/api/repertoires/" + url, body);
+            Assert.True(res.IsSuccessStatusCode, $"{url}: {res.StatusCode}");
+        }
+        Assert.True((await member.GetAsync("/api/repertoires/training/decisions")).IsSuccessStatusCode);
+
         await AllRefusedAsync(member, Writing(rep, file, team));
         Assert.Empty(await ListedAsync(outsider));
         Assert.False(await InTreeAsync(outsider, rep));
