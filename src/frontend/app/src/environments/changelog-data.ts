@@ -11,6 +11,22 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.252.0', date: '2027-01-02', changes: [
+      {
+        en: 'Your own analysis now stays with the game: a PGN upload keeps variations, symbols and comments, and “Save to my games” on the analysis board takes them along. If the game already has an analysis, only new moves and comments are added and nothing is overwritten. Contributed by joshovi.',
+        de: 'Die eigene Analyse bleibt jetzt an der Partie: Ein PGN-Upload behält Varianten, Symbole und Kommentare, und „In Meine Partien“ am Analysebrett nimmt sie mit. Hat die Partie schon eine Analyse, kommen nur neue Züge und Kommentare dazu, überschrieben wird nichts. Beitrag von joshovi.',
+      },
+      {
+        en: 'The move list of a game shows the variations of your own analysis, one click puts them on the board without starting an engine. In the list of games a chip marks games with your own analysis, and the menu offers the PGN including the analysis.',
+        de: 'Die Zugliste einer Partie zeigt die Varianten der eigenen Analyse, ein Klick stellt sie aufs Brett, ohne eine Engine zu starten. In der Partienliste trägt eine solche Partie den Chip „Eigene Analyse“, und im Menü gibt es das PGN mit Analyse.',
+      },
+      {
+        en: 'Analyses with your own work are no longer silently removed once there are more than 300. There is room for 5,000, after that a message appears. Deleting a game also deletes its analysis, unless another of your games has the same moves.',
+        de: 'Analysen mit eigener Arbeit werden nicht mehr still gelöscht, sobald es mehr als 300 sind. Platz ist für 5.000, danach kommt eine Meldung. Wer eine Partie löscht, löscht auch ihre Analyse, außer eine andere eigene Partie hat dieselben Züge.',
+      },
+    ],
+  },
+  {
     version: '1.251.0', date: '2027-01-02', changes: [
       {
         en: 'For anyone running their own RookHub server: it can now carry its own name, its own header colour and its own icons, in the browser tab, the installed app and the header (APP_NAME, APP_COLOR and a folder for icons, see docs/ops-eigener-name.md). “powered by RookHub” then appears in the footer and the menu. Without these settings nothing changes. Contributed by joshovi.',
