@@ -9,6 +9,8 @@ internal static class RepertoireDataEraser
     internal static async Task RepertoiresAsync(UserErasureContext ctx)
     {
         var (db, userId) = (ctx.Db, ctx.UserId);
+        // Gruppenfreigaben mit: der FK-Cascade greift bei InMemory nicht.
+        db.RepertoireGroupAccesses.RemoveRange(await db.RepertoireGroupAccesses.Where(a => a.Repertoire!.UserId == userId).ToListAsync());
         db.Repertoires.RemoveRange(await db.Repertoires.Where(r => r.UserId == userId).ToListAsync());
     }
 

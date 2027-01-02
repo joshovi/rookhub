@@ -10,14 +10,16 @@ namespace RookHub.Api.Controllers.Accounts;
 
 /// <summary>
 /// Gruppen als AUSWAHLLISTE für alle, die Gruppen nur zuordnen (F5-005-Nachlauf): Katalog-Freigaben (catalog.manage),
-/// Menü-Sichtbarkeit (menu.manage), Gruppenrollen (roles.manage) und Bücher-Freigaben (books.manage). <see cref="GroupController"/>
+/// Menü-Sichtbarkeit (menu.manage), Gruppenrollen (roles.manage), Bücher-Freigaben (books.manage) und Repertoire-Freigaben
+/// (repertoires.share-groups). <see cref="GroupController"/>
 /// hängt als Ganzes an groups.manage (Mitglieder, Anlegen, Löschen) — eine Rolle mit nur <c>menu.manage</c> bekam dort 403
 /// und eine leere Auswahl. Eigener Controller, weil sich ein Klassen-<c>[HasPermission]</c> nicht je Aktion lockern lässt;
 /// „eines von" erledigt <see cref="HasPermissionAttribute"/> mit mehreren Rechten.
 /// </summary>
 [ApiController]
 [Route("api/admin/groups/options")]
-[HasPermission(Permissions.GroupsManage, Permissions.CatalogManage, Permissions.MenuManage, Permissions.RolesManage, Permissions.BooksManage)]
+[HasPermission(Permissions.GroupsManage, Permissions.CatalogManage, Permissions.MenuManage, Permissions.RolesManage, Permissions.BooksManage,
+    Permissions.RepertoiresShareGroups)]
 public class GroupOptionsController(AppDbContext db) : BaseApiController
 {
     /// <summary>Alle Gruppen, „Everyone" zuerst, dann nach Name — Id, Name, IsEveryone und die Mitgliederzahl (der

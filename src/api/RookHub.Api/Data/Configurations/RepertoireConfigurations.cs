@@ -129,6 +129,23 @@ internal sealed class RepertoireShareConfiguration : IEntityTypeConfiguration<Re
     }
 }
 
+internal sealed class RepertoireGroupAccessConfiguration : IEntityTypeConfiguration<RepertoireGroupAccess>
+{
+    public void Configure(EntityTypeBuilder<RepertoireGroupAccess> e)
+    {
+        e.HasKey(a => new { a.RepertoireId, a.GroupId });
+        e.HasOne(a => a.Repertoire)
+         .WithMany()
+         .HasForeignKey(a => a.RepertoireId)
+         .OnDelete(DeleteBehavior.Cascade);
+        e.HasOne(a => a.Group)
+         .WithMany()
+         .HasForeignKey(a => a.GroupId)
+         .OnDelete(DeleteBehavior.Cascade);
+        e.HasIndex(a => a.GroupId);
+    }
+}
+
 internal sealed class ChessableActivityConfiguration : IEntityTypeConfiguration<ChessableActivity>
 {
     public void Configure(EntityTypeBuilder<ChessableActivity> e)

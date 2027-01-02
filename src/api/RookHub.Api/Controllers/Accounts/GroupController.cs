@@ -112,6 +112,7 @@ public class GroupController : BaseApiController
         // Mitgliedschaften + Buch-Freigaben + Ziel-Vorlage explizit entfernen (FK-Cascade greift bei InMemory nicht).
         _db.UserGroups.RemoveRange(_db.UserGroups.Where(ug => ug.GroupId == id));
         _db.BookGroupAccesses.RemoveRange(_db.BookGroupAccesses.Where(a => a.GroupId == id));
+        _db.RepertoireGroupAccesses.RemoveRange(_db.RepertoireGroupAccesses.Where(a => a.GroupId == id));
         _db.GroupTrainingGoals.RemoveRange(_db.GroupTrainingGoals.Where(g => g.GroupId == id));
         _db.GroupRoles.RemoveRange(_db.GroupRoles.Where(gr => gr.GroupId == id));
         _db.GroupInclusions.RemoveRange(_db.GroupInclusions.Where(l => l.GroupId == id || l.IncludedGroupId == id));

@@ -258,6 +258,7 @@ public partial class AppDbContext : DbContext
     public DbSet<RepertoireTrainingPref> RepertoireTrainingPrefs => Set<RepertoireTrainingPref>();
     public DbSet<RepertoirePlanRule> RepertoirePlanRules => Set<RepertoirePlanRule>();
     public DbSet<RepertoireShare> RepertoireShares => Set<RepertoireShare>();
+    public DbSet<RepertoireGroupAccess> RepertoireGroupAccesses => Set<RepertoireGroupAccess>();
     public DbSet<RepertoireIndexPosition> RepertoireIndexPositions => Set<RepertoireIndexPosition>();
     public DbSet<RepertoireIndexLine> RepertoireIndexLines => Set<RepertoireIndexLine>();
     public DbSet<RepertoireIndexMark> RepertoireIndexMarks => Set<RepertoireIndexMark>();

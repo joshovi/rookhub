@@ -6,6 +6,8 @@ using RookHub.Api.Services;
 using RookHub.Api.Services.Chessable;
 using RookHub.Api.Services.Courses;
 using RookHub.Api.Services.Repertoires;
+using RookHub.Api.Models;
+using RookHub.Api.Authorization;
 using RookHub.Api.DTOs.Repertoires;
 using RookHub.Api.DTOs.Chessable;
 
@@ -511,6 +513,25 @@ public class RepertoireController : BaseApiController
     public async Task<IActionResult> Unshare(int id, int recipientId)
     {
         await _repertoireService.UnshareAsync(GetUserId(), id, recipientId);
+        return NoContent();
+    }
+
+    /// <summary>Für welche Gruppen ist das Repertoire freigegeben? Besitzer oder Admin.</summary>
+    [HttpGet("{id}/group-shares")]
+    public async Task<ActionResult<List<RepertoireGroupShareDto>>> GroupShares(int id)
+        => Ok(await _repertoireService.GetGroupSharesAsync(GetUserId(), id, IsAdmin));
+
+    /// <summary>Gibt ein EIGENES Repertoire für Gruppen frei (kommt zu den vorhandenen dazu).</summary>
+    [HttpPost("{id}/group-shares")]
+    [HasPermission(Permissions.RepertoiresShareGroups)]
+    public async Task<ActionResult<List<RepertoireGroupShareDto>>> ShareWithGroups(int id, [FromBody] ShareRepertoireGroupsInputDto dto)
+        => Ok(await _repertoireService.ShareWithGroupsAsync(GetUserId(), id, dto.GroupIds ?? new List<int>()));
+
+    /// <summary>Nimmt eine Gruppenfreigabe zurück (idempotent). Besitzer oder Admin — ohne das Recht zum Freigeben.</summary>
+    [HttpDelete("{id}/group-shares/{groupId}")]
+    public async Task<IActionResult> UnshareGroup(int id, int groupId)
+    {
+        await _repertoireService.UnshareGroupAsync(GetUserId(), id, groupId, IsAdmin);
         return NoContent();
     }
 }

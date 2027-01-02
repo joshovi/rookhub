@@ -8676,6 +8676,21 @@ namespace RookHub.Api.Migrations
                     b.ToTable("RepertoireGameCheckHides");
                 });
 
+            modelBuilder.Entity("RookHub.Api.Models.RepertoireGroupAccess", b =>
+                {
+                    b.Property<int>("RepertoireId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("int");
+
+                    b.HasKey("RepertoireId", "GroupId");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("RepertoireGroupAccesses");
+                });
+
             modelBuilder.Entity("RookHub.Api.Models.RepertoireIndexLine", b =>
                 {
                     b.Property<int>("RepertoireId")
@@ -14095,6 +14110,25 @@ namespace RookHub.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("RookHub.Api.Models.RepertoireGroupAccess", b =>
+                {
+                    b.HasOne("RookHub.Api.Models.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RookHub.Api.Models.Repertoire", "Repertoire")
+                        .WithMany()
+                        .HasForeignKey("RepertoireId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("Repertoire");
                 });
 
             modelBuilder.Entity("RookHub.Api.Models.RepertoirePlanRule", b =>

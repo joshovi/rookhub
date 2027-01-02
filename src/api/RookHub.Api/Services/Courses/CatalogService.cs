@@ -119,6 +119,9 @@ public class CatalogService
 
         var sharedCourseIds = (await _db.CourseShares.Where(s => s.RecipientId == viewerId).Select(s => s.BookId).ToListAsync()).ToHashSet();
         var sharedRepIds = (await _db.RepertoireShares.Where(s => s.RecipientId == viewerId).Select(s => s.RepertoireId).ToListAsync()).ToHashSet();
+        // Über eine Gruppe lesbar: auch „shared", aber nicht, wenn Video dazu da ist — das gibt nur die persönliche Freigabe.
+        var readableRepIds = (await RepertoireAccess.ReadableBy(_db, viewerId).Where(r => owners.Contains(r.UserId))
+            .Select(r => r.Id).ToListAsync()).ToHashSet();
         var pending = await _db.CatalogRequests
             .Where(r => r.RequesterUserId == viewerId && r.Status == "pending")
             .Select(r => new { r.ItemType, r.ItemId })
@@ -144,7 +147,7 @@ public class CatalogService
             items.Add(new CatalogItemDto
             {
                 OwnerUserId = r.Owner, OwnerName = OwnerName(r.Owner), ItemType = "repertoire", ItemId = r.Id, Name = r.Name,
-                Status = sharedRepIds.Contains(r.Id) ? "shared" : pendingReps.Contains(r.Id) ? "pending" : "none",
+                Status = sharedRepIds.Contains(r.Id) || (video.Count == 0 && readableRepIds.Contains(r.Id)) ? "shared" : pendingReps.Contains(r.Id) ? "pending" : "none",
                 VideoCount = video.Count, VideoSeconds = (int)Math.Round(video.Seconds),
             });
         }

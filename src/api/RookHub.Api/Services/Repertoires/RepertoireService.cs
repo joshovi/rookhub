@@ -125,23 +125,24 @@ public class RepertoireService
             .ToListAsync();
 
         // Von anderen mit mir geteilte Repertoires (Sektion „Mit mir geteilt" + „von X"-Badge).
-        var shared = await _db.RepertoireShares
-            .Where(s => s.RecipientId == userId)
-            .Select(s => new RepertoireDto
+        // Persönlich UND über eine Gruppe geteilt steht nur einmal da: gefragt wird das Repertoire, nicht die Freigabe.
+        var shared = await RepertoireAccess.ReadableBy(_db, userId)
+            .Where(r => r.UserId != userId)
+            .Select(r => new RepertoireDto
             {
-                Id = s.Repertoire.Id,
-                Name = s.Repertoire.Name,
-                Description = s.Repertoire.Description,
-                IsPublic = s.Repertoire.IsPublic,
-                Kind = s.Repertoire.Kind,
-                CreatedAt = s.Repertoire.CreatedAt,
-                UpdatedAt = s.Repertoire.UpdatedAt,
-                FileCount = s.Repertoire.Files.Count(f => !f.IsOwnLines || !s.Repertoire.OwnLinesPrivate),
+                Id = r.Id,
+                Name = r.Name,
+                Description = r.Description,
+                IsPublic = r.IsPublic,
+                Kind = r.Kind,
+                CreatedAt = r.CreatedAt,
+                UpdatedAt = r.UpdatedAt,
+                FileCount = r.Files.Count(f => !f.IsOwnLines || !r.OwnLinesPrivate),
                 UseForExtension = false, // Geteilte Repertoires werden NICHT von MEINER Extension analysiert.
-                ChessableCourseId = s.Repertoire.ChessableCourseId,
-                Color = s.Repertoire.Color,
+                ChessableCourseId = r.ChessableCourseId,
+                Color = r.Color,
                 IsShared = true,
-                SharedByUsername = s.Owner.Username
+                SharedByUsername = r.User.Username
             })
             .ToListAsync();
 
@@ -470,6 +471,7 @@ public class RepertoireService
             .Where(s => s.RepertoireId == id).Select(s => s.RecipientId).ToListAsync();
         // Freigaben explizit entfernen (FK-Cascade greift bei InMemory-Tests nicht).
         _db.RepertoireShares.RemoveRange(_db.RepertoireShares.Where(s => s.RepertoireId == id));
+        _db.RepertoireGroupAccesses.RemoveRange(_db.RepertoireGroupAccesses.Where(a => a.RepertoireId == id));
         // Öffentliche Linien-Links (/l/) dieses Repertoires gehen mit (Codereview A2-006): vorher überlebten sie das
         // Löschen und lieferten PGN, Titel und Repertoirenamen weiter aus. SharedLine.RepertoireId ist kein FK.
         _db.SharedLines.RemoveRange(_db.SharedLines.Where(s => s.RepertoireId == id && s.OwnerUserId == userId));
@@ -560,6 +562,55 @@ public class RepertoireService
         // Empfänger verliert Zugriff → Stellungssuche-Cache verwerfen, damit das Repertoire verschwindet.
         _positionLookup?.Invalidate(recipientId);
     }
+
+    // --- Repertoire für Gruppen freigeben --------------------------------------------------------
+    // Kein Invalidieren je Mitglied: der Linien-Speicher prüft bei jedem Zugriff, welche Repertoires lesbar sind.
+
+    /// <summary>Gibt ein eigenes Repertoire für Gruppen frei (idempotent; vorhandene bleiben). Das Recht
+    /// <c>repertoires.share-groups</c> prüft der Controller. Keine Benachrichtigung.</summary>
+    public async Task<List<RepertoireGroupShareDto>> ShareWithGroupsAsync(int userId, int repertoireId, IReadOnlyCollection<int> groupIds)
+    {
+        await EnsureOwnedAsync(userId, repertoireId);
+        var wanted = groupIds.Distinct().ToList();
+        var known = await _db.Groups.Where(g => wanted.Contains(g.Id)).Select(g => g.Id).ToListAsync();
+        if (known.Count != wanted.Count) throw new NotFoundException("Group not found.");
+        var have = (await _db.RepertoireGroupAccesses.Where(a => a.RepertoireId == repertoireId)
+            .Select(a => a.GroupId).ToListAsync()).ToHashSet();
+        _db.RepertoireGroupAccesses.AddRange(known.Where(g => !have.Contains(g))
+            .Select(g => new RepertoireGroupAccess { RepertoireId = repertoireId, GroupId = g }));
+        try { await _db.SaveChangesAsync(); }
+        catch (DbUpdateException ex) when (Accounts.AuthService.IsUniqueViolation(ex)) { _db.ChangeTracker.Clear(); }   // gleichzeitig freigegeben
+        return await GroupSharesAsync(repertoireId);
+    }
+
+    /// <summary>Für welche Gruppen ist das Repertoire freigegeben? Besitzer oder Admin.</summary>
+    public async Task<List<RepertoireGroupShareDto>> GetGroupSharesAsync(int userId, int repertoireId, bool isAdmin)
+    {
+        await EnsureOwnedOrAdminAsync(userId, repertoireId, isAdmin);
+        return await GroupSharesAsync(repertoireId);
+    }
+
+    /// <summary>Nimmt eine Gruppenfreigabe zurück (idempotent). Besitzer oder Admin, auch ohne das Recht zum Freigeben.</summary>
+    public async Task UnshareGroupAsync(int userId, int repertoireId, int groupId, bool isAdmin)
+    {
+        await EnsureOwnedOrAdminAsync(userId, repertoireId, isAdmin);
+        var access = await _db.RepertoireGroupAccesses.FirstOrDefaultAsync(a => a.RepertoireId == repertoireId && a.GroupId == groupId);
+        if (access == null) return;
+        _db.RepertoireGroupAccesses.Remove(access);
+        await _db.SaveChangesAsync();
+    }
+
+    private async Task EnsureOwnedOrAdminAsync(int userId, int repertoireId, bool isAdmin)
+    {
+        if (!isAdmin) await EnsureOwnedAsync(userId, repertoireId);
+        else if (!await _db.Repertoires.AnyAsync(r => r.Id == repertoireId)) throw new NotFoundException("Repertoire not found.");
+    }
+
+    private Task<List<RepertoireGroupShareDto>> GroupSharesAsync(int repertoireId) =>
+        _db.RepertoireGroupAccesses.Where(a => a.RepertoireId == repertoireId)
+            .OrderByDescending(a => a.Group!.IsEveryone).ThenBy(a => a.Group!.Name)
+            .Select(a => new RepertoireGroupShareDto { GroupId = a.GroupId, Name = a.Group!.Name, IsEveryone = a.Group.IsEveryone })
+            .ToListAsync();
 
     /// <summary>Schranke für „in Linien aufteilen“ — Tests setzen eine eigene.</summary>
     internal PgnConversionGate ConversionGate { get; init; } = PgnConversionGate.Shared;

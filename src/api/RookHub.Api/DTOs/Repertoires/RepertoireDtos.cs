@@ -63,6 +63,19 @@ public class ShareRepertoireInputDto
 }
 
 /// <summary>Ergebnis eines Teilen-Vorgangs: wie viele neu geteilt, welche Empfänger übersprungen (+Grund).</summary>
+public class ShareRepertoireGroupsInputDto
+{
+    [System.ComponentModel.DataAnnotations.MaxLength(200)]
+    public List<int>? GroupIds { get; set; }
+}
+
+public class RepertoireGroupShareDto
+{
+    public int GroupId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public bool IsEveryone { get; set; }
+}
+
 public class RepertoireShareResultDto
 {
     public int Shared { get; set; }

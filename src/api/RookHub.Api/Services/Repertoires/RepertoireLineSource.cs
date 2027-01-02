@@ -93,6 +93,8 @@ public class RepertoireLineSource
         string Chapter, string LineName, int GameIndex, string? StartFen, List<PgnMove> Moves,
         char? ChessableColor = null, bool IsInfo = false, int FileIndex = 0, bool Shortened = false);
 
+    private sealed record CachedGames(string Stamp, List<RepGame> Games);
+
     private static MemoryCacheEntryOptions CacheOptions() => new()
     {
         AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10),
@@ -105,11 +107,17 @@ public class RepertoireLineSource
     public async Task<List<RepGame>> GetGamesAsync(int userId, CancellationToken ct)
     {
         var key = GamesCacheKey(userId);
-        if (_cache.TryGetValue<List<RepGame>>(key, out var cached) && cached != null)
-            return cached;
+        var readable = RepertoireAccess.ReadableBy(_db, userId);
+        // Was gerade lesbar ist (und in welchem Stand): eine Gruppenfreigabe oder Mitgliedschaft kann sich ändern, ohne dass
+        // jemand den Speicher dieses Kontos verwirft. Eine kleine Abfrage statt Laden + Parsen.
+        var stamp = string.Join(';', (await readable.OrderBy(r => r.Id)
+                .Select(r => new { r.Id, r.UpdatedAt, r.OwnLinesPrivate })
+                .ToListAsync(ct))
+            .Select(r => $"{r.Id}:{r.UpdatedAt.Ticks}:{r.OwnLinesPrivate}"));
+        if (_cache.TryGetValue<CachedGames>(key, out var cached) && cached != null && cached.Stamp == stamp)
+            return cached.Games;
 
         var generation = CacheGenerations.Current(_cache, userId);
-        var readable = RepertoireAccess.ReadableBy(_db, userId);
         var reps = await readable
             .OrderBy(r => r.Id)
             .Select(r => new
@@ -140,7 +148,7 @@ public class RepertoireLineSource
             result.AddRange(games);
         }
 
-        if (CacheGenerations.Current(_cache, userId) == generation) _cache.Set(key, result, CacheOptions());
+        if (CacheGenerations.Current(_cache, userId) == generation) _cache.Set(key, new CachedGames(stamp, result), CacheOptions());
         if (CacheGenerations.Current(_cache, userId) != generation) _cache.Remove(key);   // während des Ablegens verworfen
         return result;
     }
