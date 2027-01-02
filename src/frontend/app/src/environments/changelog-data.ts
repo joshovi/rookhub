@@ -11,6 +11,18 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.251.0', date: '2027-01-02', changes: [
+      {
+        en: 'For anyone running their own RookHub server: it can now carry its own name, its own header colour and its own icons, in the browser tab, the installed app and the header (APP_NAME, APP_COLOR and a folder for icons, see docs/ops-eigener-name.md). “powered by RookHub” then appears in the footer and the menu. Without these settings nothing changes. Contributed by joshovi.',
+        de: 'Für alle, die einen eigenen RookHub-Server betreiben: Er kann jetzt einen eigenen Namen, eine eigene Farbe der Kopfzeile und eigene Symbole tragen, im Browser-Tab, in der installierten App und in der Kopfzeile (APP_NAME, APP_COLOR und ein Ordner für Symbole, siehe docs/ops-eigener-name.md). In der Fußzeile und im Menü steht dann „powered by RookHub“. Ohne diese Einstellungen ändert sich nichts. Beitrag von joshovi.',
+      },
+      {
+        en: 'Internal: several tests that occasionally failed on a busy machine now wait for the event itself instead of a fixed time. Contributed by joshovi.',
+        de: 'Intern: Mehrere Tests, die auf einem ausgelasteten Rechner gelegentlich scheiterten, warten jetzt auf das Ereignis selbst statt auf eine feste Zeit. Beitrag von joshovi.',
+      },
+    ],
+  },
+  {
     version: '1.250.3', date: '2027-01-02', changes: [
       {
         en: 'Internal: a test of the new design review helpers stopped the rollout of 1.250.2. The background baseline run now replaces its status file in one step instead of deleting it first, and the test no longer depends on timing.',
