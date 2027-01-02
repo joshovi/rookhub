@@ -75,7 +75,7 @@ test('Repertoire anlegen und PGN hochladen: Kapitel und Linien erscheinen und bl
   await page.reload();
   await expectLines();
   await lineRow(page, 'Italian').locator('.line-main').click();
-  await expect(page.locator('app-move-list')).toContainText('Bc4');
+  await expect(page.locator('app-reading-moves .m')).toHaveText(ITALIAN.moves.split(' '));
   await page.getByRole('button', { name: 'All lines' }).click();
   await expectLines();
 });
@@ -104,9 +104,15 @@ test('Neue Linie lernen: kommt in die Wiederholung, die erste Abfrage setzt den 
   await expect(lineRow(page, 'Declined').locator('.sr-add')).toBeVisible();   // noch nicht in der Wiederholung
   await page.locator('.course-bar').getByRole('link', { name: 'Learn' }).click();
 
-  // Erster Durchgang: jeder eigene Zug wird vorgemacht, dann nachgespielt.
-  await expect(page.locator('.feedback.learn')).toContainText('Memorise this move: d4');
-  await playLine(board(page), QGD.moves, 'white');
+  // Erster Durchgang: jeder eigene Zug wird vorgemacht, bleibt bis „Weiter“ stehen (1.238.0) und wird dann nachgespielt.
+  const sans = QGD.moves.split(' ');
+  for (let ply = 0; ply < sans.length; ply += 2) {
+    const shown = page.locator('.feedback.learn');
+    await expect(shown).toContainText('Memorise this move: ' + sans[ply]);
+    await expectPosition(board(page), sans.slice(0, ply + 1).join(' '));
+    await shown.getByRole('button', { name: 'Continue' }).click();
+    await playMove(board(page), sans.slice(0, ply).join(' '), sans[ply], 'white');
+  }
   // Danach zwei Durchgänge ohne Vormachen.
   for (let pass = 2; pass <= 3; pass++) {
     await expect(page.locator('.line-done')).toContainText('play it through again');
@@ -114,7 +120,9 @@ test('Neue Linie lernen: kommt in die Wiederholung, die erste Abfrage setzt den 
     await page.locator('.line-done').getByRole('button', { name: 'Again' }).click();
     await playLine(board(page), QGD.moves, 'white');
   }
-  await page.locator('.line-done').getByRole('button', { name: 'Next line' }).click();
+  // Nach der gelernten Linie geht die Leseansicht von selbst auf (1.238.0), mit der ganzen Linie als Text.
+  await expect(page.locator('app-reading-moves .m')).toHaveText(['1.d4', 'd5', '2.c4', 'e6', '3.Nc3']);
+  await page.getByRole('button', { name: 'Next line' }).click();
   await expect(page.getByText("All lines learned – they're now in your practice pool.")).toBeVisible();
 
   await expect.poll(async () => (await lineStates(api, id)).map(s => [s.inPool, s.level, s.reps])).toEqual([[true, 0, 0]]);
@@ -254,7 +262,7 @@ test('Gesamtbaum: Herkunft je Zug über eine Zugumstellung, abgewähltes Reperto
   await expect(originOf(page, 'c6')).toContainText('continues in E2E Slav');
   await treeMove(page, 'c6').click();
   await expect(originOf(page, 'Nf3').locator('.origin-name')).toHaveText(/^\s*E2E Slav\s*$/);
-  await page.locator('.tree-actions').getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back one move' }).click();
   await expect(page).toHaveURL(/moves=d4,d5,c4|moves=d4%2Cd5%2Cc4/);
 
   await page.getByRole('button', { name: 'Repertoires (2 of 2)' }).click();

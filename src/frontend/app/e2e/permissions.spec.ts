@@ -387,7 +387,7 @@ test('Kurs für eine Gruppe: Mitglied sieht ihn, Nichtmitglied nicht, nach dem E
     await chip.getByRole('button', { name: 'Entfernen' }).click();
     const confirm = a.page.locator('app-confirm-dialog');
     await expect(confirm).toContainText(member.auth!.username);
-    await confirm.getByRole('button', { name: 'OK' }).click();
+    await confirm.getByRole('button', { name: 'Entfernen', exact: true }).click();
     await expect(chip).toHaveCount(0);
     expect(await admin.get<any[]>('/api/admin/groups/' + group.id + '/members')).toEqual([]);
 

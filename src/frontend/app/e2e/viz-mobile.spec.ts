@@ -48,7 +48,7 @@ async function openVisualizationSetting(page: Page): Promise<Locator> {
   await page.locator('app-puzzle-action-bar').getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: /Settings/ }).click();
   const select = page.locator('mat-dialog-container .psd-row')
-    .filter({ hasText: 'Visualization' })
+    .filter({ hasText: 'Visualisation' })
     .filter({ has: page.locator('mat-select') })
     .locator('mat-select');
   await expect(select).toBeVisible();

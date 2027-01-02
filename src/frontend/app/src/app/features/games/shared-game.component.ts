@@ -346,7 +346,9 @@ export class SharedGameComponent implements OnInit, DoCheck, HasPresentation {
   tapStart: { x: number; y: number; t: number } | null = null;
 
   onBoardPointerDown(e: PointerEvent): void {
-    this.tapStart = e.pointerType === 'touch' && e.isPrimary ? { x: e.clientX, y: e.clientY, t: Date.now() } : null;
+    // Die Knöpfe über dem Brett (drehen, Brett und Figuren, Vollbild) gehören zur Brett-Komponente, blättern aber nicht.
+    const onButton = !!(e.target as Element | null)?.closest('button');
+    this.tapStart = e.pointerType === 'touch' && e.isPrimary && !onButton ? { x: e.clientX, y: e.clientY, t: Date.now() } : null;
   }
 
   /** Ein TIPP (kurz, ohne Bewegung) auf die linken bzw. rechten 40 % des Bretts = Zug zurück bzw. vor — wie vorher die

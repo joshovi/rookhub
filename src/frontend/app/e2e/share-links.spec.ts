@@ -1,8 +1,9 @@
 import { test as base, expect, Page } from '@playwright/test';
 import { API_BASE, Api, adminApi, newUserApi, upload } from './fixtures/api';
+import { confirmWith, jumpTo } from './fixtures/confirm';
 import { startFakeEngine } from './fixtures/fake-engine';
 import {
-  anonStatus, apiDelete, confirmDialog, copied, expectPieces, guestPage, ownerPage, playMove, recordApi, snackbarCopy, tokenOf,
+  anonStatus, apiDelete, copied, expectPieces, guestPage, ownerPage, playMove, recordApi, snackbarCopy, tokenOf,
 } from './fixtures/share-links';
 
 /**
@@ -122,7 +123,7 @@ test('Partie: teilen, ohne Anmeldung nachspielen, zurücknehmen', async ({ brows
   await mine.goto('/games');
   await mine.getByRole('button', { name: 'More actions' }).last().click();
   await mine.getByRole('menuitem', { name: 'Revoke share link' }).click();
-  await confirmDialog(mine);
+  await confirmWith(mine, 'Revoke share link');
   await expect(mine.locator('mat-snack-bar-container')).toBeVisible();
 
   await guest.reload();
@@ -156,7 +157,7 @@ test('Repertoire-Linie: teilen, ohne Anmeldung blättern, im Profil widerrufen',
   const guest = await guestPage(browser);
   await guest.goto(link);
   await expect(guest.locator('.rep')).toHaveText('White e4');
-  await expect(guest.locator('app-move-list .move')).toHaveText([/^e4/, /^e5/, /^Nf3/, /^Nc6/, /^Bc4/, /^Bc5/, /^c3/]);
+  await expect(guest.locator('app-reading-moves .m')).toHaveText(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3']);
   await expect(guest.locator('.line-picker'), 'nur diese eine Linie').toHaveCount(0);
   await expectAnonymous(guest, link);
 
@@ -166,7 +167,7 @@ test('Repertoire-Linie: teilen, ohne Anmeldung blättern, im Profil widerrufen',
   await expectPieces(board, { e2: null, e4: 'white pawn', e7: 'black pawn' });
   await guest.keyboard.press('ArrowRight');
   await expectPieces(board, { e5: 'black pawn', e7: null });
-  await guest.getByRole('button', { name: 'Last move' }).click();
+  await jumpTo(guest, guest.getByRole('button', { name: 'Last move' }), 'end');
   await expectPieces(board, { c3: 'white pawn', c4: 'white bishop', c5: 'black bishop' });
   await expect(guest.getByRole('button', { name: 'Next move' })).toBeDisabled();
   await guest.getByRole('button', { name: 'Previous move' }).click();
@@ -181,7 +182,7 @@ test('Repertoire-Linie: teilen, ohne Anmeldung blättern, im Profil widerrufen',
   await expect(card.locator('.row')).toHaveCount(1);
   await expect(card.locator('a.open')).toHaveAttribute('href', '/l/' + token);
   await card.locator('button.revoke').click();
-  await confirmDialog(mine);
+  await confirmWith(mine, 'Revoke');
   await expect(card.locator('.row')).toHaveCount(0);
   expect(await owner.get('/api/repertoires/shared-lines')).toEqual([]);
 
@@ -207,28 +208,33 @@ test('Ganzes Kapitel: ein Link mit allen Linien des Kapitels, ohne die der ander
   await guest.goto(link);
   await expect(guest.locator('.title')).toHaveText('Italian');
   await expect(guest.locator('.line-count')).toHaveText('Line 1 of 2');
-  await expect(guest.locator('.line-select option')).toHaveCount(2);
+  const picker = guest.getByRole('combobox', { name: 'Choose line' });
+  await picker.click();
+  await expect(guest.getByRole('option')).toHaveCount(2);
+  await guest.keyboard.press('Escape');
+  await expect(guest.getByRole('option')).toHaveCount(0);
   await expectAnonymous(guest, link);
   const board = guest.locator('.board-wrap app-chess-board');
-  await guest.getByRole('button', { name: 'Last move' }).click();
+  await jumpTo(guest, guest.getByRole('button', { name: 'Last move' }), 'end');
   await expectPieces(board, { c5: 'black bishop', c3: 'white pawn', f6: null });
 
   await guest.getByRole('button', { name: 'Next line' }).click();
   await expect(guest.locator('.line-count')).toHaveText('Line 2 of 2');
   await expect(guest.getByRole('button', { name: 'Next line' })).toBeDisabled();
-  await guest.getByRole('button', { name: 'Last move' }).click();
+  await jumpTo(guest, guest.getByRole('button', { name: 'Last move' }), 'end');
   await expectPieces(board, { f6: 'black knight', d3: 'white pawn', c5: null });
 
-  await guest.getByRole('combobox', { name: 'Choose line' }).selectOption('0');
+  await picker.click();
+  await guest.getByRole('option', { name: /^1\. / }).click();
   await expect(guest.locator('.line-count')).toHaveText('Line 1 of 2');
-  await expect(guest.locator('app-move-list .move').nth(5)).toHaveText(/^Bc5/);
+  await expect(guest.locator('app-reading-moves .m').nth(5)).toHaveText('Bc5');
 
   const dto = await (await fetch(API_BASE + '/api/repertoires/shared-line/' + token)).text();
   expect(dto, 'die Linie des anderen Kapitels ist nicht dabei').not.toMatch(/Alapin|Sicilian/);
 
   await mine.goto('/profile');
   await mine.locator('app-shared-links-card .row', { hasText: 'Italian' }).locator('button.revoke').click();
-  await confirmDialog(mine);
+  await confirmWith(mine, 'Revoke');
   await expect(mine.locator('app-shared-links-card .row')).toHaveCount(0);
   await guest.reload();
   await expect(guest.getByText(INVALID.line)).toBeVisible();
@@ -276,7 +282,7 @@ test('Aufgabenblatt: teilen, ohne Anmeldung lösen, Teilen beenden', async ({ br
   expect(await anonStatus('/api/worksheets/' + id)).toBe(401);
 
   await toggle.click();
-  await confirmDialog(mine);
+  await confirmWith(mine, 'Stop sharing');
   await expect(toggle).not.toBeChecked();
   await expect(mine.locator('.wd-copy')).toHaveCount(0);
   expect((await owner.get('/api/worksheets/' + id)).shareToken ?? null).toBeNull();
@@ -306,13 +312,13 @@ test('Rekonstruktion: teilen, ohne Anmeldung durchgehen, Teilen beenden', async 
   await expectAnonymous(guest, link);
 
   const board = guest.locator('.board-wrap app-chess-board');
-  await expect(guest.locator('.ply-count')).toHaveText('Move 1 of 4');
+  await expect(guest.locator('.ply-count')).toHaveText('Step 1 of 4');
   await expectPieces(board, { e4: 'white pawn', e7: 'black pawn' });
   await guest.getByRole('button', { name: 'Next move' }).click();
-  await expect(guest.locator('.ply-count')).toHaveText('Move 2 of 4');
+  await expect(guest.locator('.ply-count')).toHaveText('Step 2 of 4');
   await expectPieces(board, { e5: 'black pawn', e7: null });
   await guest.locator('.pos-row').click();
-  await expect(guest.locator('.ply-count')).toHaveText('Move 4 of 4');
+  await expect(guest.locator('.ply-count')).toHaveText('Step 4 of 4');
   await expectPieces(board, { d1: 'white rook', e4: null, g8: 'black king' });
   await guest.getByRole('button', { name: 'Previous move' }).click();
   await expectPieces(board, { f3: 'white knight', d1: 'white queen' });
@@ -323,7 +329,7 @@ test('Rekonstruktion: teilen, ohne Anmeldung durchgehen, Teilen beenden', async 
 
   await mine.locator('button.head-menu').click();
   await mine.locator('.stop-share-item').click();
-  await confirmDialog(mine);
+  await confirmWith(mine, 'Stop sharing');
   await expect.poll(async () => (await owner.get('/api/reconstructions/' + id)).shareToken ?? null).toBeNull();
 
   await guest.reload();
@@ -410,7 +416,7 @@ test('Anonymer Partie-Link: Text und Züge ohne Namen — auch in API-Antwort un
 
     await mine.locator('button.summary-menu').click();
     await mine.locator('.mat-mdc-menu-panel .revoke-share').click();
-    await confirmDialog(mine);
+    await confirmWith(mine, 'Revoke share link');
     await expect.poll(() => anonStatus('/api/games/anon/' + token)).toBe(404);
     await guest.goto(link);
     await expect(guest.getByText(INVALID.game)).toBeVisible();
@@ -440,7 +446,7 @@ test('Anonymer Partie-Link: nennt der Fließtext einen Namen, bleibt der Text we
 
 /** Der Knopf auf der Ungültig-Seite selbst (nicht das Logo der Kopfleiste) führt auf die Startseite. */
 async function expectWayHome(page: Page): Promise<void> {
-  await page.getByRole('link', { name: 'Go to the start page' }).click();
+  await page.getByRole('link', { name: 'Go to the home page' }).click();
   await expect(page).toHaveURL(u => u.pathname === '/');
 }
 

@@ -689,6 +689,29 @@ describe('SharedGameComponent', () => {
     expect(getComputedStyle(host).userSelect).toBe('none');
   });
 
+  // E2E-Fund 02.01.2027: seit „Brett drehen“ über dem Brett steht, blätterte ein Tipp darauf am Handy einen Zug vor.
+  it('a touch on a button above the board (flip, look, fullscreen) does not page', async () => {
+    const { fixture, http } = await setup();
+    fixture.detectChanges();
+    http.expectOne(req => req.url.startsWith('/api/games/shared/')).flush(sharedGame('white'));
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const host = (fixture.nativeElement as HTMLElement).querySelector('app-chess-board.board-tapnav') as HTMLElement;
+    const r = host.getBoundingClientRect();
+    const back = spyOn(page.service, 'goBack');
+    const forward = spyOn(page.service, 'goForward');
+    const icon = host.querySelector('[data-testid="board-flip"] mat-icon') as HTMLElement;
+    expect(icon).not.toBeNull();
+
+    for (const x of [r.left + r.width * 0.1, r.left + r.width * 0.9]) {
+      for (const type of ['pointerdown', 'pointerup']) {
+        icon.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: x, clientY: r.top + 10 }));
+      }
+    }
+    expect(back).not.toHaveBeenCalled();
+    expect(forward).not.toHaveBeenCalled();
+  });
+
   it('a piece moved on a shared board shows the own variation without starting the engine', async () => {
     const { fixture, http } = await setup();
     fixture.detectChanges();

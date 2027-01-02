@@ -1,6 +1,7 @@
 import { test, expect, Locator, Page } from '@playwright/test';
 import { Chess } from 'chess.js';
 import { API_BASE, Api, newUserApi } from './fixtures/api';
+import { confirmWith, jumpTo } from './fixtures/confirm';
 import { startFakeEngine } from './fixtures/fake-engine';
 import { expectPosition, fenAfter, importGame, openAs, pgn, playMove, savedGames, savedMoves } from './fixtures/games';
 
@@ -196,10 +197,10 @@ test('Partie nachspielen: Knöpfe, Pfeiltasten und Zugliste führen dasselbe Bre
   await at(2);
   await nav('prev').click();
   await at(1);
-  await nav('end').click();
+  await jumpTo(page, nav('end'), 'end');
   await at(8);
   await expect(nav('next')).toBeDisabled();
-  await nav('start').click();
+  await jumpTo(page, nav('start'), 'start');
   await at(0);
 
   for (let ply = 1; ply <= 3; ply++) { await page.keyboard.press('ArrowRight'); await at(ply); }
@@ -241,8 +242,7 @@ test.describe('Partie korrigieren', () => {
     await page.reload();
     await expect(move(page, 6)).toHaveText('d3');
     await expect(page.locator('.header .result')).toHaveText('½–½');
-    await page.locator('.nav .nav-end').click();
-    await page.locator('app-confirm-dialog button').last().click();   // Rückfrage vor dem Sprung (1.243.4)
+    await jumpTo(page, page.locator('.nav .nav-end'), 'end');
     await expectPosition(board(page), fenAfter(changed, 8));
     expect(await savedMoves(api, id)).toEqual(changed);
   });
@@ -261,7 +261,7 @@ test.describe('Partie korrigieren', () => {
     expect(await savedMoves(api, id)).toEqual(ITALIAN);
 
     await save().click();
-    await confirmDialog(page).getByRole('button', { name: 'OK' }).click();
+    await confirmWith(page, 'Save');
     await expect(page).toHaveURL(new RegExp('/games/' + id + '$'));
     await page.reload();
     await expect(page.locator('app-move-list .move')).toHaveCount(5);
@@ -295,7 +295,7 @@ test.describe('Partie korrigieren', () => {
     await expect(page.getByLabel('Event', { exact: true })).toHaveValue('Nicht gespeichert');
 
     await page.locator('.edit-page .header').getByRole('link', { name: 'Back' }).click();
-    await confirmDialog(page).getByRole('button', { name: 'OK' }).click();
+    await confirmWith(page, 'Discard');
     await expect(page).toHaveURL(new RegExp('/games/' + id + '$'));
     const { pgn: stored } = await api.get('/api/games/' + id);
     expect(stored).toContain('[Event "Stadtmeisterschaft"]');
@@ -310,7 +310,8 @@ test.describe('Partie löschen', () => {
     const askDelete = async (): Promise<void> => {
       await row(page, 'Adler, Anna').getByRole('button', { name: 'More actions' }).click();
       await page.getByRole('menuitem', { name: 'Delete' }).click();
-      await expect(confirmDialog(page)).toContainText('Delete this saved game?');
+      // Seit 1.252.0 nennt die Rückfrage die Partie und sagt, dass die eigene Analyse mitgeht.
+      await expect(confirmDialog(page)).toContainText('Delete the game “Adler, Anna – Bauer, Bert”? Its saved analysis is deleted with it.');
     };
     await askDelete();
     await confirmDialog(page).getByRole('button', { name: 'Cancel' }).click();
@@ -352,8 +353,11 @@ test('eigene Fehler nachspielen: analysieren, danebengreifen, finden, Lösung ze
   const engine = await startFakeEngine(api, API_BASE);
   try {
     await page.goto('/games/' + id);
+    // Seit 1.253.0 (Partie und Analyse in einer Ansicht) steht „Analyse game“ bei dieser Breite im Reiter „Game review“,
+    // dort erscheint danach auch „Replay your mistakes“. Die eigene Partie fragt nicht mehr „mit oder ohne Engine“.
+    await page.getByRole('tab', { name: 'Game review' }).click();
     await page.getByRole('button', { name: 'Analyse game' }).click();
-    await page.locator('app-analyze-choice-dialog').getByRole('button', { name: 'With engine' }).click();
+    await expect(page.locator('app-analyze-choice-dialog')).toHaveCount(0);
     const start = page.getByRole('button', { name: 'Replay your mistakes (3)' });
     await expect(start).toBeVisible({ timeout: 60_000 });
     await start.click();
@@ -390,6 +394,9 @@ test('eigene Fehler nachspielen: analysieren, danebengreifen, finden, Lösung ze
     await expect(trainer.locator('.summary')).toHaveText('You found 1 of 3 yourself.');
     await trainer.locator('.actions').getByRole('button', { name: 'Close' }).click();
     await expect(trainer).toHaveCount(0);
+    // Zurück in der Partieansicht, im Reiter, aus dem das Training begann; die Zugliste steht im Reiter „Moves“.
+    await expect(page.getByRole('tab', { name: 'Game review' })).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('tab', { name: 'Moves' }).click();
     await expect(page.locator('app-move-list')).toBeVisible();
 
     await expect.poll(async () => {

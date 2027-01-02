@@ -42,12 +42,6 @@ export function snackbarCopy(page: Page): Locator {
   return page.locator('mat-snack-bar-container').getByRole('button', { name: 'Copy' });
 }
 
-export async function confirmDialog(page: Page): Promise<void> {
-  const dialog = page.locator('app-confirm-dialog');
-  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
-  await expect(dialog).toHaveCount(0);
-}
-
 /** HTTP-Status eines Abrufs ohne Anmeldung. */
 export async function anonStatus(path: string, method = 'GET'): Promise<number> {
   return (await fetch(API_BASE + path, { method })).status;

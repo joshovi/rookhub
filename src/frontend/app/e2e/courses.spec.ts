@@ -2,6 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 import { board, Course, LINES, lineTitle, newCalcCourse, newCourse, playMove, signIn, solveLine } from './fixtures/courses';
 import { expectState } from './fixtures/solver';
 import { expectPieceOn } from './fixtures/board-view';
+import { jumpTo } from './fixtures/confirm';
 
 /**
  * Kurse von Ende zu Ende: lösen, Fortschritt, Fehlversuch, Wiedereinstieg, Durchsehen, Woodpecker, Kalkulations-Modus.
@@ -157,13 +158,13 @@ test('Kurs durchsehen: Linien über Kapitelgrenzen, Züge vor und zurück, nicht
   const active = page.locator('.line-row.active');
   await page.locator('.line-item').filter({ hasText: fork.title }).click();
   await expect(active).toContainText(fork.title);
-  await page.getByRole('button', { name: 'Last move' }).click();
+  await jumpTo(page, page.getByRole('button', { name: 'Last move' }), 'end');
   await expectPieceOn(board(page), 'h5', 'white');
   await expectPieceOn(board(page), 'e7', 'black');
   await page.locator('.move-strip .san').first().click();
   await expectPieceOn(board(page), 'f6', 'white');
   await expectPieceOn(board(page), 'h5', 'black');
-  await page.getByRole('button', { name: 'First move' }).click();
+  await jumpTo(page, page.getByRole('button', { name: 'First move' }), 'start');
   await expectPieceOn(board(page), 'd5', 'white');
 
   await page.getByRole('button', { name: 'Next line' }).click();

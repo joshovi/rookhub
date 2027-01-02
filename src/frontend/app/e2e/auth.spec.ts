@@ -85,7 +85,7 @@ test.describe('Auth', () => {
     await authedPage.getByRole('menuitem', { name: /account|konto/i }).click();
 
     // Click logout
-    await authedPage.getByRole('menuitem', { name: /logout|abmelden/i }).click();
+    await authedPage.getByRole('menuitem', { name: /^(log out|abmelden)$/i }).click();
     await authedPage.waitForURL('**/login', { timeout: 10_000 });
     await expect(authedPage).toHaveURL(/\/login/);
   });

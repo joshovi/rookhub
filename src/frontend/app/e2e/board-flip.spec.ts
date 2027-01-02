@@ -22,9 +22,9 @@ interface BoardPage {
   as?: 'user' | 'admin' | 'guest';
   /** Umschließendes Element des Bretts; ohne Angabe die Seite (ihr erstes Brett). */
   within?: string;
-  /** Eigener Drehknopf der Seite statt des gemeinsamen (Material-Symbol). */
-  ownIcon?: 'swap_vert' | 'cached' | 'flip_camera_android';
-  /** Eigener Drehknopf ohne Material-Symbol (Selektor). */
+  /** Eigener Drehknopf der Seite statt des gemeinsamen (zugänglicher Name). */
+  ownName?: string;
+  /** Eigener Drehknopf, den nur ein Selektor trifft. */
   ownButton?: string;
   /** Klicks, bis das Brett da ist. */
   before?: (page: Page) => Promise<void>;
@@ -38,7 +38,7 @@ const PAGES: BoardPage[] = [
   { name: 'Buch-Puzzle', url: async d => '/puzzles/book/' + (await d.course()).puzzles[0].id },
   { name: 'Kurs lösen', url: async d => '/courses/' + (await d.course()).bookId + '/sequential' },
   { name: 'Kurs blättern', url: async d => '/courses/' + (await d.course()).bookId + '/browse' },
-  { name: 'Kalkulation', url: async d => '/courses/' + await d.calcCourse() + '/calc', ownIcon: 'flip_camera_android' },
+  { name: 'Kalkulation', url: async d => '/courses/' + await d.calcCourse() + '/calc', ownName: 'Flip board' },
   { name: 'Repertoire-Detail', url: async d => '/repertoires/' + await d.repertoire() },
   { name: 'Repertoire-Baum', url: async d => '/repertoires/tree?only=' + await d.repertoire() },
   { name: 'Repertoire-Trainer', url: async d => '/repertoires/' + await d.repertoire() + '/train?mode=learn' },
@@ -46,19 +46,19 @@ const PAGES: BoardPage[] = [
   { name: 'Abweichungstrainer', as: 'admin', url: d => d.deviationUrl() },
   { name: 'Gesamtbaum aller Repertoires', url: async d => { await d.repertoire(); return '/repertoires/tree'; } },
   { name: 'Analysebrett', as: 'guest', url: async () => '/analysis' },
-  { name: 'Partieansicht', url: async d => '/games/' + (await d.game()).id, ownIcon: 'swap_vert' },
-  { name: 'geteilte Partie', as: 'guest', url: async d => '/g/' + (await d.game()).shareToken, ownIcon: 'swap_vert' },
+  { name: 'Partieansicht', url: async d => '/games/' + (await d.game()).id },
+  { name: 'geteilte Partie', as: 'guest', url: async d => '/g/' + (await d.game()).shareToken },
   { name: 'Rekonstruktion', url: async d => '/reconstruct/' + (await d.reconstruction()).id },
   { name: 'geteilte Rekonstruktion', as: 'guest', url: async d => '/r/' + (await d.reconstruction()).shareToken },
   { name: 'Aufgabenblatt lösen', as: 'guest', url: async d => '/w/' + (await d.worksheet()).shareToken },
-  { name: 'Trainerstunde', as: 'admin', url: async d => '/training-videos/' + await d.lesson(), ownIcon: 'swap_vert' },
+  { name: 'Trainerstunde', as: 'admin', url: async d => '/training-videos/' + await d.lesson(), ownName: 'Flip board' },
   { name: 'Trainerstunde nachspielen', as: 'admin', url: async d => '/training-videos/' + await d.lesson() + '/drill' },
   { name: 'Fragen aus den Trainerstunden', as: 'admin', url: async d => { await d.lesson(); return '/training-videos/questions'; } },
   { name: 'Punktepartie', url: async d => '/guess/' + await d.guessSession() },
-  { name: 'Partie-Analyse', url: async d => '/analysis/games/' + await d.gameAnalysis(), ownIcon: 'swap_vert' },
-  { name: 'Analyseraum', url: async () => '/analysis/room/new?title=E2E', before: createRoom, ownIcon: 'cached' },
+  { name: 'Partie-Analyse', url: async d => '/analysis/games/' + await d.gameAnalysis() },
+  { name: 'Analyseraum', url: async () => '/analysis/room/new?title=E2E', before: createRoom, ownName: 'Flip board' },
   { name: 'Partie bearbeiten', url: async d => '/games/' + (await d.game()).id + '/edit', ownButton: 'button.flip' },
-  { name: 'Stellungsaufbau', as: 'guest', url: async () => '/analysis', within: 'app-position-setup', ownIcon: 'cached',
+  { name: 'Stellungsaufbau', as: 'guest', url: async () => '/analysis', within: 'app-position-setup', ownName: 'Flip board',
     before: page => page.getByRole('button', { name: 'Set up position' }).click() },
   { name: 'Züge vergleichen', url: async d => '/analysis/compare/' + await d.comparison() },
 ];
@@ -80,11 +80,10 @@ const account = (as: BoardPage['as']): Promise<Api | null> =>
 
 const board = (scope: Page | Locator): Locator => scope.locator('.cg-wrap').first();
 const flipButton = (scope: Page | Locator): Locator => scope.getByTestId('board-flip').first();
-const iconButton = (scope: Page | Locator, icon: string): Locator =>
-  scope.locator('button:has(mat-icon:text-is("' + icon + '"))').first();
+const namedButton = (scope: Page | Locator, name: string): Locator => scope.getByRole('button', { name, exact: true }).first();
 
 const knob = (scope: Page | Locator, p: BoardPage): Locator =>
-  p.ownButton ? scope.locator(p.ownButton).first() : p.ownIcon ? iconButton(scope, p.ownIcon) : flipButton(scope);
+  p.ownButton ? scope.locator(p.ownButton).first() : p.ownName ? namedButton(scope, p.ownName) : flipButton(scope);
 
 async function openBoard(browser: Browser, p: BoardPage, options?: BrowserContextOptions): Promise<{ page: Page; scope: Page | Locator }> {
   const url = await p.url(data);
@@ -127,7 +126,7 @@ test('Aufgabenblatt: das Diagramm einer Aufgabe dreht sich und bleibt nach dem N
     const turned = before.map(p => p.replace(/@(\d),(\d)$/, (_, x, y) => '@' + (7 - +x) + ',' + (7 - +y))).sort();
 
     const saved = page.waitForResponse(r => r.request().method() === 'PUT' && r.url().includes('/items/') && r.ok());
-    await iconButton(page, 'swap_vert').click();
+    await namedButton(page, 'Flip the board').click();
     await expect.poll(() => diagram(svg)).toEqual(turned);
     await saved;
     await page.reload();
@@ -135,7 +134,7 @@ test('Aufgabenblatt: das Diagramm einer Aufgabe dreht sich und bleibt nach dem N
     await expect.poll(() => diagram(svg)).toEqual(turned);
 
     const savedBack = page.waitForResponse(r => r.request().method() === 'PUT' && r.url().includes('/items/') && r.ok());
-    await iconButton(page, 'swap_vert').click();
+    await namedButton(page, 'Flip the board').click();
     await expect.poll(() => diagram(svg)).toEqual(before);
     await savedBack; // das Blatt teilen sich mehrere Tests
   } finally { await page.context().close(); }

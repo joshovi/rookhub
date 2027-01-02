@@ -11,6 +11,18 @@ import { ChangelogEntry } from './changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.254.2', date: '2027-01-02', changes: [
+      {
+        en: 'Game page on a phone: tapping “Flip board” or one of the buttons next to it above the board no longer also steps one move forward or back.',
+        de: 'Partieseite am Handy: Ein Tipp auf „Brett drehen“ oder einen der Knöpfe daneben über dem Brett blättert nicht mehr zusätzlich einen Zug vor oder zurück.',
+      },
+      {
+        en: 'Internal: the nightly browser tests had fallen behind the interface (flip button, question before jumping to the start or end, confirmation buttons that name the action, reading view, new game page) and no longer finished. All 137 run again.',
+        de: 'Intern: Die nächtlichen Browser-Tests waren hinter der Oberfläche zurückgeblieben (Drehknopf, Rückfrage vor dem Sprung an Anfang oder Ende, Rückfragen mit der Handlung im Knopf, Leseansicht, neue Partieseite) und liefen nicht mehr durch. Alle 137 laufen wieder.',
+      },
+    ],
+  },
+  {
     version: '1.254.1', date: '2027-01-02', changes: [
       {
         en: 'Presenting on another screen: reloading the page there no longer ends the connection, it carries on with the current picture.',
