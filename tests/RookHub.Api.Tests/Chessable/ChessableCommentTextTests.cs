@@ -23,6 +23,11 @@ public class ChessableCommentTextTests
     [InlineData("the @@StartBracket@Nf1-Ne3 maneuver)", "the (Nf1-Ne3 maneuver)")]
     [InlineData("an îîStartBracketîîoldîîEndBracketîî idea", "an (old) idea")]
     [InlineData("the word LinkEnd stays", "the word LinkEnd stays")]
+    [InlineData("That position (@@StartFEN@@8/8/8/8/8/8/8/8 w - - 0 1@@EndFEN@@) is possible", "That position is possible")]
+    [InlineData("a waste of time @@StartBracket@@ @@StartFEN@@8/8/8/8/8/8/8/8 w - - 0 1@@EndFEN@@ @@EndBracket@@. Next", "a waste of time. Next")]
+    [InlineData("two (@@StartFEN@@8/8/8/8/8/8/8/8 w - - 0 1@@EndFEN@@ @@StartFEN@@8/8/8/8/8/8/8/8 w - - 0 1@@EndFEN@@), then", "two, then")]
+    [InlineData("see (the line @@StartFEN@@8/8/8/8/8/8/8/8 w - - 0 1@@EndFEN@@) here", "see (the line ) here")]
+    [InlineData("the call f() stays", "the call f() stays")]
     [InlineData("[Event \"x\"] {[%tqu]}", "(Event \"x\") ((%tqu))")]
     [InlineData("moves.<br/><br/>In <strong>comparison</strong>", "moves. In comparison")]
     public void Clean_ChessablePlaceholders_Resolved(string raw, string expected) =>
@@ -37,6 +42,13 @@ public class ChessableCommentTextTests
 
         Assert.Equal(Game("1. e4 {[%cal Ge2e4][%alt d4][%csl Gc4] This}\ne5 {[%tqu \"En\"]\n13... Qa6 fine} 2. Nf3 {two  spaces stay} *"), cleaned);
         Assert.Same(cleaned, ChessableCommentText.CleanStoredPgn(cleaned));   // zweiter Lauf: nichts mehr zu tun
+    }
+
+    [Fact]
+    public void CleanStoredPgn_BracketedPositionLink_LeavesNoEmptyBrackets()
+    {
+        var pgn = Game("1. e4 {That position (@@StartFEN@@8/8/8/8/8/8/8/8 w - - 0 1@@EndFEN@@) is possible} e5 {a waste of time (@@StartFEN@@8/8/8/8/8/8/8/8 w - - 0 1@@EndFEN@@).} *");
+        Assert.Equal(Game("1. e4 {That position is possible} e5 {a waste of time.} *"), ChessableCommentText.CleanStoredPgn(pgn));
     }
 
     [Theory]

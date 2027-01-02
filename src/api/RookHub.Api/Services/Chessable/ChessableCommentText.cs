@@ -96,6 +96,7 @@ public static partial class ChessableCommentText
     {
         s = AltDelimiterRegex().Replace(s, "@@$1@@");
         s = ResolveDrawings(s, open, close);
+        s = BracketedFenRegex().Replace(s, "");
         s = FenTagRegex().Replace(s, "");
         // Erst die exakte Schreibweise, damit ein @ aus dem Text daneben stehen bleibt; dann alles Verstümmelte.
         s = ExactMarkerRegex().Replace(s, MarkerReplacement);
@@ -156,6 +157,11 @@ public static partial class ChessableCommentText
 
     [GeneratedRegex(@"@@StartFEN@@(?:(?!@@).)+@@EndFEN@@", RegexOptions.Singleline)]
     private static partial Regex FenTagRegex();
+
+    /// <summary>Stellungs-Link allein in Klammern — auf Chessable ein Symbol; ohne ihn bliebe „()“ stehen. Folgt ein Satzzeichen,
+    /// geht das Leerzeichen davor mit („time (Link).“ → „time.“).</summary>
+    [GeneratedRegex(@"\s{1,8}(?:\(|@@StartBracket@@)\s*(?:@@StartFEN@@(?:(?!@@).)+@@EndFEN@@\s*)+(?:\)|@@EndBracket@@)(?=[,.;:!?](?!\.))|(?:\(|@@StartBracket@@)\s*(?:@@StartFEN@@(?:(?!@@).)+@@EndFEN@@\s*)+(?:\)|@@EndBracket@@)", RegexOptions.Singleline)]
+    private static partial Regex BracketedFenRegex();
 
     // Die drei Tag-Muster ohne Rückverfolgung: sonst sucht jedes „<“ ohne „>“ erneut bis zum Ende des Kommentars.
     [GeneratedRegex(@"<\s*/?\s*(br|p|div|li|ul|ol|blockquote|h[1-6]|tr|td|table|hr)\b[^>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
