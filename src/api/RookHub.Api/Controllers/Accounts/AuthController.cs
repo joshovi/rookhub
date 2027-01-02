@@ -236,6 +236,24 @@ public class AuthController : BaseApiController
         return Ok(res);
     }
 
+    /// <summary>Legt das geteilte Cookie einer BESTEHENDEN Anmeldung an, wenn der Browser keins mehr oder noch keins hat — das
+    /// Cookie entsteht sonst nur beim Anmelden, wer schon vor der Einrichtung seiner Elterndomaene (<c>.rookhub.org</c>)
+    /// angemeldet war, stuende auf den Schwesterseiten sonst als Gast da. Ein taugliches Cookie bleibt stehen, auch das eines
+    /// anderen Kontos; eine Impersonation bekommt keins. Immer 204. Der Browser fragt das hoechstens einmal je Geraet
+    /// (<c>HandoffService.ensureSharedSession</c>): bei jedem Start kaeme ein Abmelden auf einer Schwesterseite zurueck.</summary>
+    [Authorize]
+    [EnableRateLimiting("auth-session")]
+    [HttpPost("rh-session/ensure")]
+    public async Task<IActionResult> EnsureSharedSession(CancellationToken ct)
+    {
+        if (IsImpersonating()) return NoContent();
+        foreach (var cookie in SharedSessionCookieValues())
+            if (await _sharedSession.ValidateAsync(cookie, ct) is not null) return NoContent();
+        // Der Anmeldezeitpunkt des Tokens geht mit, die Obergrenze der Sitzung (P-14) verlaengert sich also nicht.
+        await WriteSharedSessionAsync(GetUserId(), SessionLifetime.Read(User), ct);
+        return NoContent();
+    }
+
     /// <summary>
     /// ALLE Werte des geteilten Cookies in der Reihenfolge des Browsers (laengerer Pfad zuerst, RFC 6265 5.4).
     /// <c>Request.Cookies</c> behaelt bei gleichem Namen nur den LETZTEN — liegen das neue und das alte Cookie
